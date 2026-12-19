@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas · 起雾的车窗</title>
+<meta name="claude:search" content="An interactive foggy train window with Merry Christmas handwritten in the condensation. Press and drag across the glass to wipe away the fog, choosing a brush size from a small writing tip to a large wipe, and see the snowy scene outside; the fog slowly creeps back. Only the window glass fogs up, not the passenger or seats. Water drips run down from the letters. Like a steamed-up window on a winter train ride.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/caveat-brush@5/index.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2228; }
+  #scene {
+    position: fixed; inset: 0;
+    background: url("scene.jpg") center / cover no-repeat;
+  }
+  #fog {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    cursor: none; touch-action: none; display: block;
+  }
+  #finger {
+    position: fixed; width: 60px; height: 60px; left: 0; top: 0;
+    transform: translate(-50%, -50%);
+    border-radius: 50%; pointer-events: none;
+    border: 1.5px solid rgba(255,255,255,.5);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.18);
+    opacity: 0; transition: opacity .25s, width .15s, height .15s, background .15s;
+  }
+  #finger.down { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.85); }
+  #tools {
+    position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 4px; padding: 6px;
+    background: rgba(24,30,38,.55); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font: 500 14px/1 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #fff; user-select: none; -webkit-user-select: none;
+  }
+  #tools .lab { padding: 0 10px 0 12px; opacity: .75; white-space: nowrap; }
+  #tools button {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+    background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap;
+  }
+  #tools button:hover { background: rgba(255,255,255,.1); }
+  #tools button[aria-pressed="true"] { background: rgba(255,255,255,.92); color: #1d2630; }
+  #tools button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #tools .dot { flex: none; border-radius: 50%; background: currentColor; }
+  @media (max-width: 520px) {
+    #tools .lab { display: none; }
+    #tools button { padding: 0 11px; gap: 6px; }
+  }
+  #tools { display: none !important; }
+  #hint { display: none !important; }
+  #fog { touch-action: pan-y; }
+  #hint {
+    position: fixed; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); transform: translateX(-50%);
+    white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    font: 500 14px/1.4 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: .12em; color: rgba(255,255,255,.9);
+    background: rgba(30,40,50,.28); padding: 8px 18px; border-radius: 999px;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    pointer-events: none; transition: opacity 1.2s;
+  }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<canvas id="fog"></canvas>
+<div id="finger"></div>
+<div id="hint">按住鼠标拖动擦雾 · 选「写字」可以在雾上写字</div>
+<div id="tools" role="toolbar" aria-label="擦雾大小">
+  <span class="lab">擦雾大小</span>
+  <button type="button" data-r="6" aria-pressed="false"><span class="dot" style="width:4px;height:4px"></span>写字</button>
+  <button type="button" data-r="16" aria-pressed="false"><span class="dot" style="width:7px;height:7px"></span>小</button>
+  <button type="button" data-r="36" aria-pressed="true"><span class="dot" style="width:11px;height:11px"></span>中</button>
+  <button type="button" data-r="66" aria-pressed="false"><span class="dot" style="width:15px;height:15px"></span>大</button>
+</div>
+
+<script>
+(() => {
+  const IMG_SRC = "scene.jpg";
+  const TEXT = "Merry Christmas";
+  const REGROW_PER_SEC = 0.12;    // 雾气恢复速度（越小越慢）
+  let BRUSH = 16;                 // 擦拭半径（CSS px），由工具栏切换
+  const GRID = 3;                 // 遮罩网格大小（CSS px），越小越精细
+
+  const canvas = document.getElementById("fog");
+  const ctx = canvas.getContext("2d");
+  const finger = document.getElementById("finger");
+  const hint = document.getElementById("hint");
+
+  let W, H, dpr;
+  let fogSrc, textCvs, dripCvs, maskCvs, maskCtx, maskImg;
+  let gw, gh, clear;              // 擦拭程度网格 0..1
+  let img = new Image();
+  let glass = new Image();      // 车窗玻璃遮罩（白色 = 玻璃）
+  // 原图坐标：左侧大车窗
+  const WIN_L = { x0: 0, x1: 948, y0: 0, yText: 235 };
+  let ready = false;
+  let writeStart = 0, drips = [], dripStartAt = 0;
+  let last = performance.now();
+
+  function mk(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+  function coverRect(iw, ih, w, h) {
+    const s = Math.max(w / iw, h / ih);
+    const dw = iw * s, dh = ih * s;
+    return [(w - dw) / 2, (h - dh) / 2, dw, dh];
+  }
+
+  // ---------- 雾层：模糊的窗外景色 + 白色水汽 + 小水珠 ----------
+  function buildFog() {
+    fogSrc = mk(W, H);
+    const f = fogSrc.getContext("2d");
+    const [x, y, dw, dh] = coverRect(img.width, img.height, W, H);
+
+    // 缩小再放大实现模糊（兼容所有浏览器）
+    const small = mk(Math.max(8, Math.round(W / 22)), Math.max(8, Math.round(H / 22)));
+    const s = small.getContext("2d");
+    s.imageSmoothingQuality = "high";
+    s.drawImage(img, x / 22, y / 22, dw / 22, dh / 22);
+    const mid = mk(Math.round(W / 6), Math.round(H / 6));
+    const m = mid.getContext("2d");
+    m.imageSmoothingQuality = "high";
+    m.drawImage(small, 0, 0, mid.width, mid.height);
+    f.imageSmoothingQuality = "high";
+    f.drawImage(mid, 0, 0, W, H);
+
+    // 冷白色水汽
+    f.fillStyle = "rgba(222,230,238,0.58)";
+    f.fillRect(0, 0, W, H);
+    // 边缘更浓
+    const g = f.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.75);
+    g.addColorStop(0, "rgba(255,255,255,0)");
+    g.addColorStop(1, "rgba(240,245,250,0.35)");
+    f.fillStyle = g;
+    f.fillRect(0, 0, W, H);
+
+    // 细小的凝结水珠（比之前小）
+    const n = Math.round(W * H / 380);
+    for (let i = 0; i < n; i++) {
+      const px = Math.random() * W, py = Math.random() * H;
+      const r = (Math.random() ** 3) * 1.7 * dpr + 0.4 * dpr;
+      f.fillStyle = `rgba(255,255,255,${0.2 + Math.random() * 0.3})`;
+      f.beginPath(); f.arc(px, py, r, 0, Math.PI * 2); f.fill();
+      if (r > 1.0 * dpr) {
+        f.fillStyle = "rgba(60,75,90,0.12)";
+        f.beginPath(); f.arc(px + r * 0.25, py + r * 0.35, r * 0.8, 0, Math.PI * 2); f.fill();
+        f.fillStyle = "rgba(255,255,255,0.6)";
+        f.beginPath(); f.arc(px - r * 0.3, py - r * 0.3, r * 0.3, 0, Math.PI * 2); f.fill();
+      }
+    }
+
+    // 只保留车窗玻璃部分的雾
+    f.globalCompositeOperation = "destination-in";
+    f.drawImage(glass, x, y, dw, dh);
+    f.globalCompositeOperation = "source-over";
+  }
+
+  // ---------- 手写文字（手指写在雾上的痕迹） ----------
+  let textBox, letters = [], anyClear = false, wipedSince = false, fullSince = 0, textFade = 1, lastWipe = 0;
+  function buildText() {
+    textCvs = mk(W, H);
+    const t = textCvs.getContext("2d");
+    const [ix, iy, dw, dh] = coverRect(img.width, img.height, W, H);
+    const k = dw / img.width;
+    const wx0 = Math.max(0, ix + WIN_L.x0 * k), wx1 = Math.min(W, ix + WIN_L.x1 * k);
+    const availW = Math.max(40, wx1 - wx0);
+    const FONT = '"Caveat Brush", "Segoe Script", "Bradley Hand", cursive';
+    t.font = `100px ${FONT}`;
+    const w100 = t.measureText(TEXT).width;
+    const size = Math.min(availW * 0.86 / w100 * 100, H * 0.2);
+    t.font = `${size}px ${FONT}`;
+    t.textAlign = "center";
+    t.textBaseline = "alphabetic";
+    const cx = (wx0 + wx1) / 2;
+    const cy = Math.max(size * 1.1, Math.min(iy + WIN_L.yText * k, H * 0.6));
+    t.save();
+    t.translate(cx, cy);
+    t.rotate(-0.06);
+    t.shadowColor = "rgba(0,0,0,1)";
+    t.shadowBlur = size * 0.05;
+    t.fillStyle = "rgba(0,0,0,0.92)";
+    t.fillText(TEXT, 0, 0);
+    t.restore();
+    const tw = t.measureText(TEXT).width;
+    textBox = { x0: cx - tw / 2 - size * 0.2, x1: cx + tw / 2 + size * 0.2 };
+    // 一个字母一个字母手写出来，总时长和第一版一样（约 2.6 秒）
+    letters = []; let tt = 0;
+    for (let i = 0; i < TEXT.length; i++) {
+      const ch = TEXT[i];
+      const a = cx - tw / 2 + t.measureText(TEXT.slice(0, i)).width, b = cx - tw / 2 + t.measureText(TEXT.slice(0, i + 1)).width;
+      if (ch === " ") { tt += 0.12; continue; }
+      const d = 0.1 + (b - a) / size * 0.12;
+      letters.push({ a: i === 0 ? textBox.x0 : a - size * 0.04, b: b + size * 0.06, t0: tt, d });
+      tt += d + 0.02;
+    }
+    const sc = 2.6 / tt; letters.forEach(L => { L.t0 *= sc; L.d *= sc; });
+
+    // 找字母底部，准备水滴流痕
+    dripCvs = mk(W, H);
+    drips = [];
+    const data = t.getImageData(0, 0, W, H).data;
+    const count = 7 + Math.floor(Math.random() * 4);
+    let tries = 0;
+    while (drips.length < count && tries++ < 400) {
+      const px = Math.floor(textBox.x0 + Math.random() * (textBox.x1 - textBox.x0));
+      if (px < 0 || px >= W) continue;
+      let bottom = -1;
+      for (let py = Math.min(H - 1, Math.floor(cy + size * 0.7)); py > cy - size; py--) {
+        if (data[(py * W + px) * 4 + 3] > 180) { bottom = py; break; }
+      }
+      if (bottom < 0) continue;
+      if (drips.some(d => Math.abs(d.x - px) < size * 0.35)) continue;
+      drips.push({
+        x: px, bx: px, y0: bottom - 2 * dpr, y: bottom - 2 * dpr,
+        len: (0.4 + Math.random() * 1.6) * size,
+        speed: (3 + Math.random() * 8) * dpr,
+        w: (1.6 + Math.random() * 1.8) * dpr,
+        delay: Math.random() * 3,
+        wob: Math.random() * 10
+      });
+    }
+  }
+
+  function updateDrips(dt, tSec) {
+    const d = dripCvs.getContext("2d");
+    d.fillStyle = "#000";
+    for (const p of drips) {
+      if (tSec < p.delay) continue;
+      if (p.y - p.y0 >= p.len) continue;
+      const slow = 1 - (p.y - p.y0) / p.len;
+      const ny = p.y + p.speed * dt * (0.25 + slow);
+      const nx = p.bx + Math.sin((ny - p.y0) * 0.035 + p.wob) * 1.2 * dpr;
+      d.globalAlpha = 0.9;
+      d.beginPath();
+      d.lineCap = "round";
+      d.lineWidth = p.w;
+      d.strokeStyle = "#000";
+      d.moveTo(p.x, p.y); d.lineTo(nx, ny); d.stroke();
+      p.x = nx; p.y = ny;
+    }
+  }
+
+  // ---------- 擦拭遮罩（低分辨率网格，平滑放大成柔边） ----------
+  function buildMask() {
+    gw = Math.ceil(W / (GRID * dpr));
+    gh = Math.ceil(H / (GRID * dpr));
+    clear = new Float32Array(gw * gh);
+    maskCvs = mk(gw, gh);
+    maskCtx = maskCvs.getContext("2d");
+    maskImg = maskCtx.createImageData(gw, gh);
+  }
+
+  function wipe(x, y, strength = 1) {
+    wipedSince = true; lastWipe = performance.now();
+    for (const c of [textCvs, dripCvs]) { if (!c) continue; const g = c.getContext("2d"); g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(x * dpr, y * dpr, BRUSH * dpr * 1.1, 0, Math.PI * 2); g.fill(); g.restore(); }
+    for (const d of drips) if (Math.abs(d.x - x * dpr) < BRUSH * dpr * 1.5 && y * dpr > d.y0 - BRUSH * dpr * 2) d.len = 0;
+    const r = BRUSH / GRID;
+    const gx = x / GRID, gy = y / GRID;
+    const x0 = Math.max(0, Math.floor(gx - r)), x1 = Math.min(gw - 1, Math.ceil(gx + r));
+    const y0 = Math.max(0, Math.floor(gy - r)), y1 = Math.min(gh - 1, Math.ceil(gy + r));
+    for (let j = y0; j <= y1; j++) {
+      for (let i = x0; i <= x1; i++) {
+        const dx = i - gx, dy = j - gy;
+        const d = Math.sqrt(dx * dx + dy * dy) / r;
+        if (d >= 1) continue;
+        const v = (1 - d * d) * strength;
+        const k = j * gw + i;
+        // 可以超过 1：擦干净后会先保持清晰几秒，再慢慢起雾
+        clear[k] = Math.min(1.5, clear[k] + v * (1.9 - clear[k]));
+      }
+    }
+  }
+
+  function updateMask(dt) {
+    const dec = REGROW_PER_SEC * dt;
+    const px = maskImg.data;
+    anyClear = false;
+    for (let k = 0; k < clear.length; k++) {
+      let v = clear[k];
+      if (v > 0) { v -= dec * (0.35 + Math.min(v, 1) * 0.65); if (v < 0) v = 0; clear[k] = v; if (v > 0.002) anyClear = true; }
+      // 平滑曲线：擦得干净的地方更透亮
+      const c = v > 1 ? 1 : v;
+      const a = c * c * (3 - 2 * c);
+      px[k * 4 + 3] = a * 255;
+    }
+    maskCtx.putImageData(maskImg, 0, 0);
+  }
+
+  // ---------- 渲染 ----------
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (ready) {
+      updateMask(dt);
+      const tSec = (now - writeStart) / 1000;
+      if (tSec > 2.6) updateDrips(dt, tSec - 2.6);
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(fogSrc, 0, 0);
+
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(maskCvs, 0, 0, W, H);
+
+      // 文字由左到右"写"出来
+      let revealX = textBox.x0;
+      for (const L of letters) {
+        if (tSec <= L.t0) break;
+        const q = Math.min(1, (tSec - L.t0) / L.d);
+        revealX = L.a + (L.b - L.a) * (q < 1 ? 1 - Math.pow(1 - q, 1.6) : 1);
+      }
+      if (tSec > 2.6) revealX = W;
+      // 擦过以后，没被擦到的字和水痕也跟着雾慢慢被盖掉
+      if (wipedSince && now - lastWipe > 1200) textFade = Math.max(0, textFade - dt / 7);
+      ctx.globalAlpha = textFade;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, revealX, H);
+      ctx.clip();
+      ctx.drawImage(textCvs, 0, 0);
+      ctx.restore();
+      ctx.drawImage(dripCvs, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      // 雾完全长回来后再等一下，才重新写字
+      if (wipedSince && !anyClear && textFade <= 0) { fullSince = fullSince || now; if (now - fullSince > 900) { wipedSince = false; fullSince = 0; textFade = 1; buildText(); writeStart = performance.now(); } } else fullSince = 0;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.width = Math.round(innerWidth * dpr);
+    H = canvas.height = Math.round(innerHeight * dpr);
+    if (!W || !H) return;
+    if (!img.complete || !img.naturalWidth || !glass.complete || !glass.naturalWidth) return;
+    buildFog();
+    buildText();
+    buildMask();
+    textFade = 1; wipedSince = false;
+    if (!ready) { ready = true; writeStart = performance.now(); }
+  }
+
+  // ---------- 输入：按住拖动才擦 ----------
+  let lastPt = null, wiped = 0, drawing = false;
+  const strength = () => BRUSH <= 8 ? 1 : BRUSH <= 18 ? 0.8 : 0.6;
+
+  function showFinger(cx, cy) {
+    finger.style.left = cx + "px";
+    finger.style.top = cy + "px";
+    finger.style.opacity = 1;
+  }
+  function stroke(x, y) {
+    if (!ready) return;
+    const st = strength();
+    if (lastPt) {
+      const dx = x - lastPt.x, dy = y - lastPt.y;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.max(1, Math.ceil(dist / Math.max(1, BRUSH * 0.25)));
+      for (let s = 1; s <= steps; s++) wipe(lastPt.x + dx * s / steps, lastPt.y + dy * s / steps, st);
+      wiped += dist;
+      if (wiped > 500) hint.style.opacity = 0;
+    } else {
+      wipe(x, y, st);
+    }
+    lastPt = { x, y };
+  }
+  function endStroke() { drawing = false; lastPt = null; finger.classList.remove("down"); }
+
+  canvas.addEventListener("touchstart", e => { const t = e.touches[0]; lastPt = null; if (t) stroke(t.clientX, t.clientY); }, { passive: true });
+  canvas.addEventListener("touchmove", e => { const t = e.touches[0]; if (t) stroke(t.clientX, t.clientY); }, { passive: true });
+  canvas.addEventListener("touchend", () => { lastPt = null; }, { passive: true });
+  canvas.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse") return;
+    if (e.button !== undefined && e.button > 0) return;
+    drawing = true; lastPt = null;
+    finger.classList.add("down");
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    showFinger(e.clientX, e.clientY);
+    stroke(e.clientX, e.clientY);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    showFinger(e.clientX, e.clientY);
+    if (!drawing) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs) stroke(ev.clientX, ev.clientY);
+  });
+  canvas.addEventListener("pointerup", e => {
+    endStroke();
+    if (e.pointerType !== "mouse") finger.style.opacity = 0;
+  });
+  canvas.addEventListener("pointercancel", () => { endStroke(); finger.style.opacity = 0; });
+  canvas.addEventListener("pointerleave", () => { if (!drawing) finger.style.opacity = 0; });
+
+  // ---------- 擦雾大小 ----------
+  const btns = [...document.querySelectorAll("#tools button")];
+  function setBrush(btn) {
+    BRUSH = +btn.dataset.r;
+    btns.forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+    const d = Math.max(10, BRUSH * 2);
+    finger.style.width = finger.style.height = d + "px";
+  }
+  btns.forEach(b => b.addEventListener("click", () => setBrush(b)));
+  window.addEventListener("keydown", e => {
+    const i = "1234".indexOf(e.key);
+    if (i >= 0 && btns[i]) setBrush(btns[i]);
+  });
+  setBrush(btns.find(b => b.getAttribute("aria-pressed") === "true"));
+
+  window.addEventListener("resize", () => { clearTimeout(resize._t); resize._t = setTimeout(resize, 120); });
+
+  const fontReady = (document.fonts && document.fonts.load)
+    ? Promise.race([document.fonts.load('80px "Caveat Brush"'), new Promise(r => setTimeout(r, 2500))])
+    : Promise.resolve();
+  const loadImg = (el, src) => new Promise(r => { el.onload = r; el.src = src; });
+  Promise.all([loadImg(img, IMG_SRC), loadImg(glass, "glass.png"), fontReady]).then(resize);
+  resize();
+  requestAnimationFrame(frame);
+  if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(resize._t); resize._t = setTimeout(resize, 60); }).observe(document.documentElement);
+  if (window.IntersectionObserver) new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { if (ready) { if (!wipedSince && !anyClear) { buildText(); writeStart = performance.now(); } } else resize(); } }, { threshold: 0.35 }).observe(canvas);
+  setTimeout(resize, 800);
+})();
+</script>
+</body>
+</html>
