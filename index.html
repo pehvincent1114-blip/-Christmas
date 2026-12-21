@@ -227,8 +227,8 @@ window.EN_DICT={"关": "Off", "开": "On", "呦～": "Yoo~", "汪～": "Woof~", 
   function climbUpdate(){const r=R_(zip()),H=innerHeight,f=Math.max(0,Math.min(1,(r.bottom-H*.12)/(H*.62)));
     if(Math.abs(f-climbLast)>.035){climbLast=f;pose(img.dataset.p==='back1'?'back2':'back1')}climbF=f;
     if(f>=1){climbing=false;flipX=1;sitDown(A.fogSit,'fog',fogMsg());return true}return false}
-  function backFromRide(){begin();sc=1;rot=0;flipX=1;climbing=true;climbF=0;climbLast=0;const q0=window.__flySantaPos&&window.__flySantaPos();pos=q0?{x:q0.x,y:q0.y}:{x:innerWidth*.5,y:innerHeight*.2};place();
-    chain([{to:()=>({x:A.fogSit().x,y:Math.max(climbPos().y,-SH()*.15)}),d:.85,a:Math.min(120,innerHeight*.14),p:'jump'},{to:climbPos,d:.3,p:'jump'},{f:()=>{say('嘿咻！抓住啦～',1.6);state='climb';anchor=climbPos;pose('back1');hang=.001;hangSeen=0;img.style.transformOrigin='28% 13%'}}]);kick()}
+  function backFromRide(){begin();sc=1;rot=0;flipX=1;climbing=true;climbF=0;climbLast=0;const q0=window.__flySantaPos&&window.__flySantaPos();pos=q0?{x:q0.x,y:q0.y}:{x:innerWidth*.5,y:innerHeight*.2};if(q0&&q0.h>0)sc=Math.max(1,Math.min(4,q0.h/(SH()*.9)));pose('jump');place();
+    chain([{to:()=>({x:A.fogSit().x,y:Math.max(climbPos().y,-SH()*.15)}),d:.85,a:Math.min(120,innerHeight*.14),p:'jump',sc:1},{to:climbPos,d:.3,p:'jump'},{f:()=>{say('嘿咻！抓住啦～',1.6);state='climb';anchor=climbPos;pose('back1');hang=.001;hangSeen=0;img.style.transformOrigin='28% 13%'}}]);kick()}
   /* 单手抓着照片轻轻晃，等你滑到看得见他，再自己爬上去坐下 */
   function hangTick(dt){hang+=dt;rot=7*Math.sin(hang*2.3)+2*Math.sin(hang*5.1);pose('back1');
     const H=innerHeight,vis=pos.y-SH()*.9>H*.04&&pos.y<H*.97;hangSeen=vis?hangSeen+dt:0;
@@ -342,7 +342,7 @@ window.EN_DICT={"关": "Off", "开": "On", "呦～": "Yoo~", "汪～": "Woof~", 
     const flying=ride&&!jump&&t>1.5&&t<10.6;
     if(flying){if((giftT-=dt)<0){giftT=2.6+Math.random()*2.4;throwGift()}if((hoT-=dt)<0)sayHo()}
     if(deer.visible&&P.s>.05&&Math.random()<dt*14){const tail=deer.position.clone().add(new THREE.Vector3(0,-.36*deer.scale.x,(dir>0?.05:-.05)*deer.scale.x));   /* 从小鹿肚子下面飘出来，不挡住小鹿 */spawnFlakes(tail,2)}stepFlakes(dt);stepGifts(dt);
-    window.__flySantaPos=()=>{if(!santa)return null;const v=santa.position.clone();v.project(cam);const rc=c3.getBoundingClientRect();return{x:rc.left+(v.x+1)/2*rc.width,y:rc.top+(1-v.y)/2*rc.height}};
+    window.__flySantaPos=()=>{if(!santa)return null;const rc=c3.getBoundingClientRect(),sx=v=>rc.left+(v.x+1)/2*rc.width,sy=v=>rc.top+(1-v.y)/2*rc.height;const v=santa.position.clone();v.project(cam);const o={x:sx(v),y:sy(v),h:0};try{santa.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(santa),c=new THREE.Vector3();bb.getCenter(c);const lo=c.clone().setY(bb.min.y).project(cam),hi=c.clone().setY(bb.max.y).project(cam);o.x=sx(lo);o.y=sy(lo);o.h=Math.max(0,sy(lo)-sy(hi))}catch(e){}return o};
     if(hoOn&&santa.visible){const v=santa.position.clone();v.y+=SANTA_H*1.15*P.s;v.project(cam);hoEl.style.left=((v.x+1)/2*100)+'%';hoEl.style.top=((1-v.y)/2*100)+'%'}}
   function loop(){if(rafOn)return;rafOn=true;let last=performance.now();const f=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;clk+=dt;
       const r=sec.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){rafOn=false;return}
