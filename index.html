@@ -4,7 +4,7 @@
 <title>圣诞小屋 动起来</title>
 <meta name="claude:search" content="一个互动圣诞客厅：移动鼠标就能左右转动镜头看房间，3D 的礼物堆、壁炉木柴、圣诞老人、小狗和小老鼠跟着画面一起移动。点礼物会打开出现不同的惊喜，点木柴生火，点圣诞树亮灯，点窗户下雪。圣诞老人会踢球、爬树、翻跟斗、爬桌子、看雪，小狗会玩球、坐下、打滚。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Great+Vibes&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, playful, a living Christmas room
    IDEA: the filmed room is the stage; move the mouse to look around, real 3D presents, fire and friends live inside it
@@ -79,39 +79,50 @@ html{background:var(--bg)}body{background:transparent!important}
 @keyframes sbob{50%{transform:translateY(-3px) rotate(-1.5deg)}}
 #santaFly.idle img{animation:sbob 2.4s ease-in-out infinite}
 #bgvid{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-2;background:#e9edf0 url(snowbg2.jpg) center/cover}
-.below{position:relative}.below::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(255,255,255,.5)}
+.below{position:relative}
+#flyw{position:relative;height:720vh;background:#000}
+#flyw .fly-ho{position:absolute;transform:translate(-50%,-100%) scale(.8);opacity:0;transition:opacity .25s,transform .25s;background:#fff;color:#c8102e;font:700 clamp(15px,1.6vw,20px)/1 "ZCOOL KuaiLe",sans-serif;padding:9px 14px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
+#flyw .fly-ho.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+#flyw .fly-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#flyw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#flyw .fly-merry{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.82);opacity:0;pointer-events:none;white-space:nowrap;font:400 clamp(56px,12vw,190px)/1 "Great Vibes",cursive;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.85),0 0 46px rgba(255,214,140,.65),0 6px 30px rgba(120,80,40,.35)}.below::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(255,255,255,.5)}
 @media(max-width:820px) and (orientation:portrait){.insp{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:560px){.pg{padding-top:36px;padding-bottom:36px}.insp{gap:22px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.sky{padding:16px 18px!important}.sky h2{font-size:28px}.sky .sub{font-size:15px;margin-bottom:10px}.sky p{font-size:12.5px;line-height:1.6;margin-bottom:8px}.sky .sign{margin-top:8px;font-size:11px}.sky .merry{font-size:15px;margin-top:8px}.rule{margin-bottom:22px}}
 @media(max-width:560px){.trio{grid-template-columns:1fr;max-width:420px;margin:0 auto}}
 @media(max-width:600px){.tools button{padding:0 10px;font-size:12px;min-height:36px}.bub{font-size:15px}}
 </style>
 <script>
-window.EN_DICT={"关": "Off", "开": "On", "呦～": "Yoo~", "汪～": "Woof~", "踢！": "Kick!", "耶！": "Yay!", "汪汪～": "Woof woof~", "声音：": "Sound: ", "呦呦～": "Yoo-yoo~", "晚安～": "Good night~", "呦呦！": "Yoo-yoo!", "糟糕！": "Uh-oh!", "哎哟！": "Ouch!", "汪汪！": "Woof woof!", "音乐：": "Music: ", "好玩！": "Fun!", "灯关上了": "Lights off", "追追追～": "Chase chase chase~", "汪！跳！": "Woof! Jump!", "闪闪闪！": "Twinkle twinkle!", "打个滚～": "Roll over~", "看雪去～": "Off to see the snow~", "彩虹灯～": "Rainbow lights~", "好狗狗～": "Good doggy~", "回来啦～": "I'm back~", "哈～欠～": "Yaaawn~", "哇—啊！": "Whoa—ah!", "侧空翻～": "Side flip~", "开饭啦！": "Dinner time!", "打个盹～": "Time for a nap~", "小雪人！": "A little snowman!", "后空翻！": "Backflip!", "呼～走累了": "Phew~ I'm tired", "呼…Zzz": "Hmm… Zzz", "好多泡泡！": "So many bubbles!", "吧唧吧唧…": "Munch munch…", "嘿！成功！": "Hey! Made it!", "哎呀呀…！": "Whoa whoa…!", "伸个懒腰～": "Big stretch~", "迷你小熊！": "A mini teddy bear!", "没事没事！": "I'm okay!", "亮起来啦！": "Lights on!", "这边这边～": "Over here~", "Ho！跳！": "Ho! Jump!", "哇！骨头！": "Wow! A bone!", "自动镜头：": "Auto camera: ", "嗝～真香！": "Burp~ Yummy!", "汪！别跑！": "Woof! Don't run!", "没事没事～": "I'm okay~", "咕噜咕噜！": "Gurgle gurgle!", "骑狗狗咯！": "Doggy ride!", "呼～好困…": "Hmm~ so sleepy…", "啊！老鼠！": "Ah! A mouse!", "咔嚓咔嚓～": "Crunch crunch~", "驾～驾～！": "Giddy-up~!", "拐杖糖雨！": "Candy cane rain!", "（舔盘子）": "(licks the bowl)", "来跳舞吧～": "Let's dance~", "地板太滑了！": "The floor is so slippery!", "谢谢你小狗！": "Thank you, doggy!", "汪！睡饱了！": "Woof! Good nap!", "狗狗的骨头！": "A bone for the doggy!", "砰！小烟花！": "Pop! Little fireworks!", "呦？谁叫我？": "Yoo? Who's calling me?", "呦…睡醒了～": "Yoo… I'm awake~", "汪！有老鼠！": "Woof! A mouse!", "金币巧克力！": "Chocolate coins!", "呼～过来了！": "Phew~ made it!", "圣诞节快乐！": "Merry Christmas!", "看！下雪啦～": "Look! It's snowing~", "好好玩！呦～": "So much fun! Yoo~", "雪花水晶球！": "A snow globe!", "玩具小火车！": "A toy train!", "小狗，去捡！": "Fetch, doggy!", "呦！谁碰我？": "Yoo! Who touched me?", "汪？有吃的！": "Woof? Food!", "汪！我的球！": "Woof! My ball!", "汪！我来啦！": "Woof! Here I come!", "呼…吓死我了": "Phew… that scared me", "（乖乖坐好）": "(sits nicely)", "汪！又跑了！": "Woof! It got away again!", "晚安～Zzz": "Good night~ Zzz", "汪！坐稳啦！": "Woof! Hold on tight!", "看我翻跟斗！": "Watch me somersault!", "小鹿，飞吧！": "Fly, little deer!", "呦～追不到！": "Yoo~ can't catch me!", "汪汪！等等我！": "Woof woof! Wait for me!", "汪！明天再玩！": "Woof! Let's play tomorrow!", "一群小萤火虫！": "A swarm of fireflies!", "小狗，来吃饭！": "Doggy, come eat!", "汪！再丢一次！": "Woof! Throw it again!", "呦呦～我醒啦！": "Yoo-yoo~ I'm awake!", "跳到鹿来这里～": "Jumping over to Lulai~", "耶！圣诞快乐！": "Yay! Merry Christmas!", "乖乖，真可爱！": "Aww, so cute!", "汪！抓到你了！": "Woof! Got you!", "汪？你没事吧？": "Woof? Are you okay?", "闪闪的星星灯！": "A twinkling star lamp!", "呦～回去睡觉啦": "Yoo~ back to bed", "嘿咻！跳过去～": "Hup! Jump across~", "香喷喷的狗粮～": "Yummy doggy food~", "外面下大雪啦！": "It's snowing hard outside!", "汪？谁叫醒我～": "Woof? Who woke me up~", "嗯嗯，好好吃！": "Mmm, so tasty!", "嗯？天亮了吗？": "Hmm? Is it morning?", "汪汪！快踢球！": "Woof woof! Kick the ball!", "汪！我自己玩！": "Woof! I'll play by myself!", "比驯鹿还好骑！": "Better than riding a reindeer!", "呵～再睡一会儿": "Ahh~ a little more sleep", "汪汪！开饭啦！": "Woof woof! Dinner time!", "我爬上桌子啦！": "I climbed onto the table!", "狗来，我来啦～": "Goulai, here I come~", "呦呦～抓紧啦！": "Yoo-yoo~ hold on tight!", "哎哟…四脚朝天！": "Ouch… flat on my back!", "圣诞舞会开始啦！": "The Christmas party begins!", "祝你圣诞节快乐！": "Wishing you a Merry Christmas!", "坐在这里摇摇脚～": "Sitting here, swinging my feet~", "哎哟…我的屁股！": "Ouch… my bottom!", "小狗，载我一程！": "Doggy, give me a ride!", "嗨！圣诞节快乐！": "Hi! Merry Christmas!", "下次走路要小心～": "Must walk more carefully~", "坐下来休息一下～": "Time to sit and rest~", "呦呦！吓我一跳～": "Yoo-yoo! You startled me~", "汪！一起玩球吧！": "Woof! Let's play ball!", "呦～我回去睡觉了": "Yoo~ I'm going back to sleep", "彩色气球飞走啦！": "Colorful balloons fly away!", "好玩！再骑一次～": "Fun! Let's ride again~", "会唱歌的音乐盒♪": "A singing music box ♪", "嗅嗅…有好东西！": "Sniff sniff… something good!", "呦？小狗在玩吗～": "Yoo? Is the doggy playing~", "呵～好困，晚安！": "Ahh~ so sleepy, good night!", "下面还有好玩的！": "More fun below!", "呜…摔了个狗吃屎": "Ugh… fell flat on my face", "哎哟…我的鼻子！": "Ouch… my nose!", "呦呦！一起玩吧！": "Yoo-yoo! Let's play!", "哎哟哟，揉揉头…": "Ow ow, rubbing my head…", "烤烤火，暖暖手～": "Warming my hands by the fire~", "吱吱！被你发现啦": "Squeak! You found me", "救命啊～有老鼠！": "Help~ a mouse!", "坐在地毯上真舒服": "The rug is so comfy", "噼啪～火烧起来了！": "Crackle~ the fire is roaring!", "外面下雪了，好美～": "It's snowing outside, so pretty~", "哇，雪越下越大了！": "Wow, the snow keeps getting heavier!", "嘿咻！我要爬上去～": "Hup! I'm climbing up~", "Ho Ho！接住！": "Ho Ho! Catch!", "中间有个洞…小心～": "There's a gap… careful~", "汪！好吃！吃饱了～": "Woof! Yummy! I'm full~", "这张照片拍得真帅！": "What a great photo!", "呦？你也来看雪吗？": "Yoo? Are you watching the snow too?", "惊喜盒！boing～": "Jack-in-the-box! Boing~", "舔舔嘴～汪汪！谢谢！": "Lick lick~ Woof woof! Thanks!", "呦～跑累了，回去睡觉": "Yoo~ tired from running, back to bed", "Ho…Ho…好可怕！": "Ho… Ho… so scary!", "坐在狗来这里摇摇脚～": "Sitting on Goulai's photo, swinging my feet~", "火太小了，我来加大！": "The fire's too small, let me build it up!", "呦～小狗，来追我呀！": "Yoo~ doggy, come chase me!", "小鹿在忙呢，下次再飞～": "Little deer is busy, let's fly next time~", "呦～外面下雪了，好美！": "Yoo~ it's snowing outside, so pretty!", "雪花白白的，像我一样！": "The snow is white, just like me!", "太好玩了！谢谢你小鹿！": "So much fun! Thank you, little deer!", "我在这里等你往下滑哦～": "I'll wait here for you to scroll down~", "模型加载失败，请刷新重试": "Failed to load models, please refresh", "汪汪！抓到你了…又跑了！": "Woof woof! Got you… oh, it got away!", "Ho Ho Ho！起飞咯！": "Ho Ho Ho! Takeoff!", "Ho Ho Ho～好多雪呀": "Ho Ho Ho~ so much snow", "Ho Ho Ho！厉害吧？": "Ho Ho Ho! Pretty good, huh?", "Ho Ho Ho！跳起来！": "Ho Ho Ho! Jump!", "抓住照片，嘿咻嘿咻往上爬～": "Grab the photo, heave-ho, up I climb~", "Ho Ho Ho！出发啦～": "Ho Ho Ho! Let's go~", "Ho Ho Ho！我很好！": "Ho Ho Ho! I'm fine!", "Ho Ho Ho！好快呀！": "Ho Ho Ho! So fast!", "坐在自己的照片上，摇摇脚～": "Sitting on my own photo, swinging my feet~", "按着鼠标，在车窗上擦一擦吧！": "Hold the mouse button and wipe the foggy window!", "Ho Ho Ho！我回来啦！": "Ho Ho Ho! I'm back!", "Ho Ho Ho！飞得真高！": "Ho Ho Ho! Flying so high!", "小白鹿！醒醒～载我去飞一圈！": "Little white deer! Wake up~ take me for a flight!", "3D 引擎加载失败，请刷新重试": "Failed to load the 3D engine, please refresh", "Ho Ho Ho！我跳出来啦～": "Ho Ho Ho! Here I come~", "用手指在车窗上滑一滑，擦一擦吧！": "Swipe your finger on the window to wipe away the fog!", "Ho Ho Ho！小鹿，我们出发吧！": "Ho Ho Ho! Little deer, let's go!"};
+window.EN_DICT={"关": "Off", "开": "On", "呦～": "Yoo~", "汪～": "Woof~", "踢！": "Kick!", "耶！": "Yay!", "汪汪～": "Woof woof~", "声音：": "Sound: ", "呦呦～": "Yoo-yoo~", "晚安～": "Good night~", "呦呦！": "Yoo-yoo!", "糟糕！": "Uh-oh!", "哎哟！": "Ouch!", "汪汪！": "Woof woof!", "音乐：": "Music: ", "好玩！": "Fun!", "灯关上了": "Lights off", "追追追～": "Chase chase chase~", "汪！跳！": "Woof! Jump!", "闪闪闪！": "Twinkle twinkle!", "打个滚～": "Roll over~", "看雪去～": "Off to see the snow~", "彩虹灯～": "Rainbow lights~", "好狗狗～": "Good doggy~", "回来啦～": "I'm back~", "哈～欠～": "Yaaawn~", "哇—啊！": "Whoa—ah!", "侧空翻～": "Side flip~", "开饭啦！": "Dinner time!", "打个盹～": "Time for a nap~", "小雪人！": "A little snowman!", "后空翻！": "Backflip!", "呼～走累了": "Phew~ I'm tired", "呼…Zzz": "Hmm… Zzz", "好多泡泡！": "So many bubbles!", "吧唧吧唧…": "Munch munch…", "嘿！成功！": "Hey! Made it!", "哎呀呀…！": "Whoa whoa…!", "伸个懒腰～": "Big stretch~", "迷你小熊！": "A mini teddy bear!", "没事没事！": "I'm okay!", "亮起来啦！": "Lights on!", "这边这边～": "Over here~", "Ho！跳！": "Ho! Jump!", "哇！骨头！": "Wow! A bone!", "自动镜头：": "Auto camera: ", "嗝～真香！": "Burp~ Yummy!", "汪！别跑！": "Woof! Don't run!", "没事没事～": "I'm okay~", "咕噜咕噜！": "Gurgle gurgle!", "骑狗狗咯！": "Doggy ride!", "呼～好困…": "Hmm~ so sleepy…", "啊！老鼠！": "Ah! A mouse!", "咔嚓咔嚓～": "Crunch crunch~", "驾～驾～！": "Giddy-up~!", "拐杖糖雨！": "Candy cane rain!", "（舔盘子）": "(licks the bowl)", "来跳舞吧～": "Let's dance~", "地板太滑了！": "The floor is so slippery!", "谢谢你小狗！": "Thank you, doggy!", "汪！睡饱了！": "Woof! Good nap!", "狗狗的骨头！": "A bone for the doggy!", "砰！小烟花！": "Pop! Little fireworks!", "呦？谁叫我？": "Yoo? Who's calling me?", "呦…睡醒了～": "Yoo… I'm awake~", "汪！有老鼠！": "Woof! A mouse!", "金币巧克力！": "Chocolate coins!", "呼～过来了！": "Phew~ made it!", "圣诞节快乐！": "Merry Christmas!", "看！下雪啦～": "Look! It's snowing~", "好好玩！呦～": "So much fun! Yoo~", "雪花水晶球！": "A snow globe!", "玩具小火车！": "A toy train!", "小狗，去捡！": "Fetch, doggy!", "呦！谁碰我？": "Yoo! Who touched me?", "汪？有吃的！": "Woof? Food!", "汪！我的球！": "Woof! My ball!", "汪！我来啦！": "Woof! Here I come!", "呼…吓死我了": "Phew… that scared me", "（乖乖坐好）": "(sits nicely)", "汪！又跑了！": "Woof! It got away again!", "晚安～Zzz": "Good night~ Zzz", "汪！坐稳啦！": "Woof! Hold on tight!", "看我翻跟斗！": "Watch me somersault!", "小鹿，飞吧！": "Fly, little deer!", "呦～追不到！": "Yoo~ can't catch me!", "汪汪！等等我！": "Woof woof! Wait for me!", "汪！明天再玩！": "Woof! Let's play tomorrow!", "一群小萤火虫！": "A swarm of fireflies!", "小狗，来吃饭！": "Doggy, come eat!", "汪！再丢一次！": "Woof! Throw it again!", "呦呦～我醒啦！": "Yoo-yoo~ I'm awake!", "跳到鹿来这里～": "Jumping over to Lu Lai~", "耶！圣诞快乐！": "Yay! Merry Christmas!", "乖乖，真可爱！": "Aww, so cute!", "汪！抓到你了！": "Woof! Got you!", "汪？你没事吧？": "Woof? Are you okay?", "闪闪的星星灯！": "A twinkling star lamp!", "呦～回去睡觉啦": "Yoo~ back to bed", "嘿咻！跳过去～": "Hup! Jump across~", "香喷喷的狗粮～": "Yummy doggy food~", "外面下大雪啦！": "It's snowing hard outside!", "汪？谁叫醒我～": "Woof? Who woke me up~", "嗯嗯，好好吃！": "Mmm, so tasty!", "嗯？天亮了吗？": "Hmm? Is it morning?", "汪汪！快踢球！": "Woof woof! Kick the ball!", "汪！我自己玩！": "Woof! I'll play by myself!", "比驯鹿还好骑！": "Better than riding a reindeer!", "呵～再睡一会儿": "Ahh~ a little more sleep", "汪汪！开饭啦！": "Woof woof! Dinner time!", "我爬上桌子啦！": "I climbed onto the table!", "狗来，我来啦～": "Gou Lai, here I come~", "呦呦～抓紧啦！": "Yoo-yoo~ hold on tight!", "哎哟…四脚朝天！": "Ouch… flat on my back!", "圣诞舞会开始啦！": "The Christmas party begins!", "祝你圣诞节快乐！": "Wishing you a Merry Christmas!", "坐在这里摇摇脚～": "Sitting here, swinging my feet~", "哎哟…我的屁股！": "Ouch… my bottom!", "小狗，载我一程！": "Doggy, give me a ride!", "嗨！圣诞节快乐！": "Hi! Merry Christmas!", "下次走路要小心～": "Must walk more carefully~", "坐下来休息一下～": "Time to sit and rest~", "呦呦！吓我一跳～": "Yoo-yoo! You startled me~", "汪！一起玩球吧！": "Woof! Let's play ball!", "呦～我回去睡觉了": "Yoo~ I'm going back to sleep", "彩色气球飞走啦！": "Colorful balloons fly away!", "好玩！再骑一次～": "Fun! Let's ride again~", "会唱歌的音乐盒♪": "A singing music box ♪", "嗅嗅…有好东西！": "Sniff sniff… something good!", "呦？小狗在玩吗～": "Yoo? Is the doggy playing~", "呵～好困，晚安！": "Ahh~ so sleepy, good night!", "下面还有好玩的！": "More fun below!", "呜…摔了个狗吃屎": "Ugh… fell flat on my face", "哎哟…我的鼻子！": "Ouch… my nose!", "呦呦！一起玩吧！": "Yoo-yoo! Let's play!", "哎哟哟，揉揉头…": "Ow ow, rubbing my head…", "烤烤火，暖暖手～": "Warming my hands by the fire~", "吱吱！被你发现啦": "Squeak! You found me", "救命啊～有老鼠！": "Help~ a mouse!", "坐在地毯上真舒服": "The rug is so comfy", "噼啪～火烧起来了！": "Crackle~ the fire is roaring!", "外面下雪了，好美～": "It's snowing outside, so pretty~", "哇，雪越下越大了！": "Wow, the snow keeps getting heavier!", "嘿咻！抓住啦～": "Hup! Got it~", "嘿咻！我要爬上去～": "Hup! I'm climbing up~", "Ho Ho！接住！": "Ho Ho! Catch!", "中间有个洞…小心～": "There's a gap… careful~", "汪！好吃！吃饱了～": "Woof! Yummy! I'm full~", "这张照片拍得真帅！": "What a great photo!", "呦？你也来看雪吗？": "Yoo? Are you watching the snow too?", "惊喜盒！boing～": "Jack-in-the-box! Boing~", "舔舔嘴～汪汪！谢谢！": "Lick lick~ Woof woof! Thanks!", "呦～跑累了，回去睡觉": "Yoo~ tired from running, back to bed", "Ho…Ho…好可怕！": "Ho… Ho… so scary!", "坐在狗来这里摇摇脚～": "Sitting on Gou Lai's photo, swinging my feet~", "火太小了，我来加大！": "The fire's too small, let me build it up!", "呦～小狗，来追我呀！": "Yoo~ doggy, come chase me!", "小鹿在忙呢，下次再飞～": "Little deer is busy, let's fly next time~", "呦～外面下雪了，好美！": "Yoo~ it's snowing outside, so pretty!", "雪花白白的，像我一样！": "The snow is white, just like me!", "太好玩了！谢谢你小鹿！": "So much fun! Thank you, little deer!", "我在这里等你往下滑哦～": "I'll wait here for you to scroll down~", "模型加载失败，请刷新重试": "Failed to load models, please refresh", "汪汪！抓到你了…又跑了！": "Woof woof! Got you… oh, it got away!", "Ho Ho Ho！起飞咯！": "Ho Ho Ho! Takeoff!", "Ho Ho Ho～好多雪呀": "Ho Ho Ho~ so much snow", "Ho Ho Ho！厉害吧？": "Ho Ho Ho! Pretty good, huh?", "Ho Ho Ho！跳起来！": "Ho Ho Ho! Jump!", "抓住照片，嘿咻嘿咻往上爬～": "Grab the photo, heave-ho, up I climb~", "Ho Ho Ho！出发啦～": "Ho Ho Ho! Let's go~", "Ho Ho Ho！我很好！": "Ho Ho Ho! I'm fine!", "Ho Ho Ho！好快呀！": "Ho Ho Ho! So fast!", "坐在自己的照片上，摇摇脚～": "Sitting on my own photo, swinging my feet~", "按着鼠标，在车窗上擦一擦吧！": "Hold the mouse button and wipe the foggy window!", "Ho Ho Ho！我回来啦！": "Ho Ho Ho! I'm back!", "Ho Ho Ho！飞得真高！": "Ho Ho Ho! Flying so high!", "小白鹿！醒醒～载我去飞一圈！": "Little white deer! Wake up~ take me for a flight!", "3D 引擎加载失败，请刷新重试": "Failed to load the 3D engine, please refresh", "Ho Ho Ho！我跳出来啦～": "Ho Ho Ho! Here I come~", "用手指在车窗上滑一滑，擦一擦吧！": "Swipe your finger on the window to wipe away the fog!", "Ho Ho Ho！小鹿，我们出发吧！": "Ho Ho Ho! Little deer, let's go!"};
 (function(){let L='zh';try{L=localStorage.getItem('xmasLang')||'zh'}catch(e){}window.LANG=L;
   window.T=function(s){return window.LANG==='en'&&window.EN_DICT[s]||s};
   window.applyLang=function(){const en=window.LANG==='en';document.documentElement.lang=en?'en':'zh-CN';document.title=en?'Christmas Cabin Comes Alive':'圣诞小屋 动起来';
     document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.zh===undefined)el.dataset.zh=el.innerHTML;el.innerHTML=en?el.dataset.en:el.dataset.zh});
+    ['alt','title'].forEach(a=>document.querySelectorAll('[data-en-'+a+']').forEach(el=>{const k='zh'+a;if(el.dataset[k]===undefined)el.dataset[k]=el.getAttribute(a);el.setAttribute(a,en?el.dataset['en'+a[0].toUpperCase()+a.slice(1)]:el.dataset[k])}));
     const b=document.getElementById('langBtn');if(b)b.textContent=en?'中文':'EN';if(window.refreshBtns)window.refreshBtns()};
-  document.addEventListener('DOMContentLoaded',()=>{window.applyLang();document.getElementById('langBtn').onclick=()=>{window.LANG=window.LANG==='en'?'zh':'en';try{localStorage.setItem('xmasLang',window.LANG)}catch(e){}window.applyLang()}})})();
+  const initLang=()=>{window.applyLang();if(window.__langBound)return;window.__langBound=1;
+    document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#langBtn'))return;window.LANG=window.LANG==='en'?'zh':'en';try{localStorage.setItem('xmasLang',window.LANG)}catch(e){}window.applyLang()})};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initLang);else initLang();
+  window.addEventListener('load',()=>window.applyLang())})();
 </script>
 <section id="game" aria-label="圣诞小屋游戏"><div id="view"><div id="stage"><canvas id="bgc" width="1280" height="720"></canvas><canvas id="wsnow" width="2560" height="1440"></canvas><canvas id="three"></canvas></div></div>
 <div id="ui"><div class="tools"><button id="autoBtn">自动镜头：关</button><button id="mute">声音：开</button><button id="langBtn" type="button" aria-label="Switch language / 切换语言">EN</button></div></div></section>
 <video id="bgvid" src="snowbg2.mp4" poster="snowbg2.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
 <div class="below"><section class="pg" id="friends" aria-labelledby="t-friends"><h2 class="kick" id="t-friends" data-en="The Stars of the Christmas Cabin">圣诞小屋的主角们</h2>
 <ul class="trio">
-<li><figure><img src="pics/santa.jpg" width="960" height="960" alt="雪地里笑着的圣诞老人" loading="lazy"><figcaption data-en="Santa Claus">圣诞老人</figcaption></figure></li>
-<li><figure><img src="pics/deer.jpg" width="960" height="960" alt="雪中的白色小鹿" loading="lazy"><figcaption data-en="Lulai the Deer">鹿来</figcaption></figure></li>
-<li><figure><img src="pics/dog.jpg" width="960" height="960" alt="雪地里开心的粉色小狗" loading="lazy"><figcaption data-en="Goulai the Dog">狗来</figcaption></figure></li>
+<li><figure><img src="pics/santa.jpg" width="960" height="960" alt="雪地里笑着的圣诞老人" data-en-alt="Santa Claus smiling in the snow" loading="lazy"><figcaption data-en="Santa Claus">圣诞老人</figcaption></figure></li>
+<li><figure><img src="pics/deer.jpg" width="960" height="960" alt="雪中的白色小鹿" data-en-alt="A white fawn in the snow" loading="lazy"><figcaption data-en="Lu Lai">鹿来</figcaption></figure></li>
+<li><figure><img src="pics/dog.jpg" width="960" height="960" alt="雪地里开心的白色小狗" data-en-alt="A happy white puppy in the snow" loading="lazy"><figcaption data-en="Gou Lai">狗来</figcaption></figure></li>
 </ul></section>
 <section class="pg pgw" aria-labelledby="t-sky">
-<div class="insp"><div class="zip"><iframe src="fog/index.html" title="起雾的车窗：按住拖动擦掉雾气"></iframe></div>
+<div class="insp"><div class="zip"><iframe src="fog/index.html" title="起雾的车窗：按住拖动擦掉雾气" data-en-title="Foggy car window: press and drag to wipe the fog"></iframe></div>
 <div class="sky"><h2 id="t-sky">SKYWHITE</h2><p class="sub" data-en="My Inspiration">我的灵感创作</p>
-<p data-en="The idea came from a car window in winter. Fog creeps across the glass; one gentle swipe of a finger, and the snowy fields and lights outside appear — a tiny surprise that makes you want to wipe it again, and look once more.">灵感来自冬天的一扇车窗。雾气爬满玻璃，用手指轻轻一划，窗外的雪地和灯光就露了出来——那一瞬间的小惊喜，让人忍不住想再擦一下、再看一眼。</p>
-<p data-en="I put that curiosity into a living Christmas cabin: the fire crackles softly, the tree lights twinkle, Goulai chases the ball, Lulai flies on snowflakes, and Santa bustles around the house, waving hello to you. Every gift and every light is waiting for you to discover it.">我把这份好奇心放进一间会动的圣诞小屋：炉火慢慢烧着，树上的灯一闪一闪，狗来追着球跑，鹿来踏着雪花飞，圣诞老人在屋里忙来忙去，笑着跟你打招呼。每一个礼物、每一盏灯，都在等你去发现。</p>
-<p data-en="Every click is like opening a present. Stay a little while, and enjoy a little bit of winter happiness.">每一次点击，都像打开一份礼物。希望你在这里多停留一会儿，感受一点点属于冬天的快乐。</p>
-<p class="merry" data-en="Merry Christmas to you! 🎄">Merry Christmas&nbsp;&nbsp;圣诞节快乐！🎄</p>
+<p data-en="It all started with a car window in winter. Fog crept across the glass, and with one gentle swipe of a finger, the snowy field and glowing lights outside came into view. That tiny moment of surprise made you want to wipe it again, just to look one more time.">灵感来自冬天的一扇车窗。雾气爬满玻璃，用手指轻轻一划，窗外的雪地和灯光就露了出来——那一瞬间的小惊喜，让人忍不住想再擦一下、再看一眼。</p>
+<p data-en="I took that curiosity and turned it into a Christmas cabin that comes alive: the fire burns slowly, the tree lights twinkle, Gou Lai chases his ball, Lu Lai flies across the snowflakes, and Santa bustles around the cabin, smiling and waving hello. Every gift, every light, is waiting for you to discover it.">我把这份好奇心放进一间会动的圣诞小屋：炉火慢慢烧着，树上的灯一闪一闪，狗来追着球跑，鹿来踏着雪花飞，圣诞老人在屋里忙来忙去，笑着跟你打招呼。每一个礼物、每一盏灯，都在等你去发现。</p>
+<p data-en="Every click feels like opening a present. I hope you&#x27;ll stay a little while and feel a bit of winter joy.">每一次点击，都像打开一份礼物。希望你在这里多停留一会儿，感受一点点属于冬天的快乐。</p>
+<p class="merry" data-en="Merry Christmas 🎄">Merry Christmas&nbsp;&nbsp;圣诞节快乐！🎄</p>
 <p class="sign" data-en="— SKYWHITE · Winter 2026">— SKYWHITE · 2026 冬</p></div></div></section>
-<footer>Merry Christmas <b>✦</b> SKYWHITE</footer></div>
+<footer>Merry Christmas <b>✦</b> SKYWHITE</footer>
+<section id="flyw" aria-label="飞越雪山 / Flying over the snowy mountains"><div class="fly-stick"><canvas id="flyBg"></canvas><canvas id="fly3d"></canvas><div class="fly-ho" aria-hidden="true"></div><div class="fly-merry" aria-hidden="true">Merry Christmas</div></div></section></div>
 <div id="santaFly" aria-hidden="true"><div class="sbub"></div><img src="pics/s_stand.webp" alt=""></div>
 <script>
 /* 圣诞老人跑出小屋（不间断：屋里的他直接变小跳出来，回去时再变大跳回屋里） */
@@ -160,12 +171,14 @@ window.EN_DICT={"关": "Off", "开": "On", "呦～": "Yoo~", "汪～": "Woof~", 
       if(typeof seq.ps==='function')seq.ps(p);else pose(seq.ps);if(seq.spin)rot=seq.rot0+seq.spin*e;
       if(p>=1){const cb=seq.cb;seq=null;cb&&cb()}}
     else if(anchor){const T=anchor();pos.x=T.x;pos.y=T.y}
+    if(hang&&!seq)hangTick(dt);
     if(swing&&!seq){swT+=dt;if(pointT>0){pointT-=dt;pose('sitPoint')}else pose(Math.floor(swT/.32)%2?'sitA':'sitB')}
     if(bubT>0&&(bubT-=dt)<=0)bub.classList.remove('on');
     if(!seq&&swing&&(idleT-=dt)<0){if(state==='photo'){idleT=8+Math.random()*5;say(['我在这里等你往下滑哦～','这张照片拍得真帅！','Ho Ho Ho～好多雪呀','下面还有好玩的！'][Math.floor(Math.random()*4)],4)}else{idleT=16;pointT=6;say(fogMsg(),7)}}
     place();if(state!=='home'||seq)raf=requestAnimationFrame(loop)}
+  let hang=0,hangSeen=0;
   const kick=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
-  const begin=()=>{tok++;seq=null;state='busy';homing=false;fogging=false;anchor=null;swing=false;pointT=0;el.classList.remove('idle','left');el.style.display='block'};
+  const begin=()=>{tok++;seq=null;if(hang){hang=0;rot=0;img.style.transformOrigin=''}state='busy';climbing=false;homing=false;fogging=false;anchor=null;swing=false;pointT=0;el.classList.remove('idle','left');el.style.display='block'};
   const flipToSit=msg=>[{to:A.sit,d:.8,a:Math.min(150,innerHeight*.18),p:'jump',spin:-360},{f:()=>{rot=0;sitDown(A.sit,'photo',msg)}}];
   // 屋里的圣诞老人变小，直接跳到鹿来的照片上
   function fromHouse(){window.__laugh&&window.__laugh();const q=home3D(false);window.__santaAway&&window.__santaAway(true);pos={x:q.x,y:q.y};sc=q.s;rot=0;flipX=1;pose('jump')}
@@ -204,9 +217,30 @@ window.EN_DICT={"关": "Off", "开": "On", "呦～": "Yoo~", "汪～": "Woof~", 
     steps.push({to:()=>{const q=home3D(true);return{x:q.x,y:q.y}},d:1,a:Math.min(220,innerHeight*.28),p:'jump',sc:()=>home3D(true).s});
     steps.push({f:()=>{homing=false;el.style.display='none';sc=1;state='home';window.__santaAway&&window.__santaAway(false);setTimeout(check,60)}});chain(steps);kick()}
   let homing=false,fogging=false;
+  // 新最后一页（雪山影片）：1.05 秒时他从这里跳下去骑小鹿；滑回来时跳回车窗照片，爬上去坐回原位（不跌倒）
+  const flyw=document.getElementById('flyw');
+  function goRide(){begin();el.style.display='none';bub.classList.remove('on');state='ride'}
+  // 从鹿背上直接跳上去，抓住上一页车窗照片的下边，再背对着往上爬，爬到原来的位置坐下
+  // 从鹿背上跳上去，抓住上一页车窗照片的下边；之后跟着你往上滑，一点一点爬上去，爬到原来的位置坐下
+  let climbing=false,climbF=0,climbLast=0;
+  const climbPos=()=>{const r=R_(zip()),x=A.fogSit().x,y0=r.bottom+SH()*.55,y1=r.top+SH()*.335;return{x,y:y0+(y1-y0)*climbF}};
+  function climbUpdate(){const r=R_(zip()),H=innerHeight,f=Math.max(0,Math.min(1,(r.bottom-H*.12)/(H*.62)));
+    if(Math.abs(f-climbLast)>.035){climbLast=f;pose(img.dataset.p==='back1'?'back2':'back1')}climbF=f;
+    if(f>=1){climbing=false;flipX=1;sitDown(A.fogSit,'fog',fogMsg());return true}return false}
+  function backFromRide(){begin();sc=1;rot=0;flipX=1;climbing=true;climbF=0;climbLast=0;const q0=window.__flySantaPos&&window.__flySantaPos();pos=q0?{x:q0.x,y:q0.y}:{x:innerWidth*.5,y:innerHeight*.2};place();
+    chain([{to:()=>({x:A.fogSit().x,y:Math.max(climbPos().y,-SH()*.15)}),d:.85,a:Math.min(120,innerHeight*.14),p:'jump'},{to:climbPos,d:.3,p:'jump'},{f:()=>{say('嘿咻！抓住啦～',1.6);state='climb';anchor=climbPos;pose('back1');hang=.001;hangSeen=0;img.style.transformOrigin='28% 13%'}}]);kick()}
+  /* 单手抓着照片轻轻晃，等你滑到看得见他，再自己爬上去坐下 */
+  function hangTick(dt){hang+=dt;rot=7*Math.sin(hang*2.3)+2*Math.sin(hang*5.1);pose('back1');
+    const H=innerHeight,vis=pos.y-SH()*.9>H*.04&&pos.y<H*.97;hangSeen=vis?hangSeen+dt:0;
+    if(hangSeen>.8){hang=0;rot=0;img.style.transformOrigin='';anchor=null;
+      chain([{to:()=>{const r=R_(zip());return{x:A.fogSit().x,y:r.top+SH()*.335}},d:1.8,p:climbAnim,lin:true},{f:()=>{climbing=false;flipX=1;sitDown(A.fogSit,'fog',fogMsg())}}])}}
   function check(){const H=innerHeight,g=game.getBoundingClientRect(),f=fr.getBoundingClientRect(),z=insp.getBoundingClientRect();
     // 快速滑回第一页：不管正在做什么，立刻从现在的位置跳回房间
     if(g.bottom>H*.55){if(state!=='home'&&!homing)goHome();return}
+    if(flyw){const r=flyw.getBoundingClientRect(),ft=Math.max(0,Math.min(1,-r.top/(r.height-H)))*12.85,here=r.top<H*.5&&r.bottom>0;
+      if(here&&ft>=1.05){if(state!=='ride')goRide();return}
+      if(state==='ride'){if(here&&ft>=.12)return;backFromRide();return}
+      if(climbing)return}
     // 快速滑到最后一页：不管正在做什么，从现在的位置直接掉下去
     if(z.top<H*.62&&z.bottom>H*.25){if(state!=='fog'&&!fogging)goFog();return}
     if(state==='busy'||seq)return;
@@ -215,6 +249,113 @@ window.EN_DICT={"关": "Off", "开": "On", "呦～": "Yoo~", "汪～": "Woof~", 
       if(stacked()){const k=activeIdx();if(state==='home')stackEnter(k);else if(state==='fog')stackClimb(k);else if(state==='photo'&&k!==pk){k>pk?stackDrop(k):stackClimb(k)}return}
       if(state!=='photo')goPhoto()}}
   addEventListener('scroll',()=>{check();kick()},{passive:true});addEventListener('resize',()=>{check();kick()})})();
+/* ---------- 新的最后一页：滑动带着雪山影片走（scroll world）。小鹿从下面飞进来，1.05 秒圣诞老人跳上鹿背；往回滑到最开头才跳回上一页 ---------- */
+(()=>{const sec=document.getElementById('flyw');if(!sec)return;
+  const cv=document.getElementById('flyBg'),g=cv.getContext('2d'),c3=document.getElementById('fly3d'),merry=sec.querySelector('.fly-merry'),hoEl=sec.querySelector('.fly-ho');
+  const SANTA_H=.74,NFR=258,FPS=20,DUR=(NFR-1)/FPS,T_ON=1.05,T_OFF=.12,imgs=new Array(NFR);let want=0,shown=-1,started=false,dir=1,lastT=0,warp=0;
+  const src=i=>'fly/f'+String(i+1).padStart(3,'0')+'.webp';
+  function loadAll(){if(started)return;started=true;const order=[],seen=new Set();for(const st of [16,8,4,2,1])for(let i=0;i<NFR;i+=st)if(!seen.has(i)){seen.add(i);order.push(i)}
+    let k=0;const next=()=>{if(k>=order.length)return;const i=order[k++];const im=new Image();im.decoding='async';im.onload=()=>{imgs[i]=im;if(Math.abs(i-want)<20)draw(true);next()};im.onerror=next;im.src=src(i)};for(let n=0;n<4;n++)next()}
+  function near(i){for(let d=0;d<NFR;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}return null}
+  const off=document.createElement('canvas'),og=off.getContext('2d'),ch=[0,1,2].map(()=>document.createElement('canvas'));
+  function size(){const d=Math.min(devicePixelRatio||1,1.5),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);shown=-1}
+    if(R3){R3.setPixelRatio(d);R3.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}}
+  function cover(ctx,im,W,H){const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+  // 从上一页的黑色条进来时：画面像水波一样扭动、红绿蓝分开（穿越的感觉），完全进来后恢复正常
+  function draw(force){const im=near(want);if(!im)return;if(!force&&shown===want&&warp<.002)return;shown=want;const W=cv.width,H=cv.height;
+    if(warp<.002){cover(g,im,W,H);return}
+    if(off.width!==W||off.height!==H){off.width=W;off.height=H;ch.forEach(c=>{c.width=W;c.height=H})}
+    og.globalCompositeOperation='source-over';cover(og,im,W,H);
+    ['#ff0000','#00ff00','#0000ff'].forEach((col,i)=>{const x=ch[i].getContext('2d');x.globalCompositeOperation='source-over';x.drawImage(off,0,0);x.globalCompositeOperation='multiply';x.fillStyle=col;x.fillRect(0,0,W,H)});
+    g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalCompositeOperation='lighter';
+    const amp=warp*W*.045,sep=warp*W*.018,band=Math.max(4,Math.round(H/110)),ph=performance.now()/260;
+    for(let y=0;y<H;y+=band){const dx=Math.sin(y/H*18+ph)*amp*(.6+.4*Math.sin(y/H*5-ph*.7));
+      g.drawImage(ch[0],0,y,W,band,dx+sep,y,W,band);g.drawImage(ch[1],0,y,W,band,dx,y,W,band);g.drawImage(ch[2],0,y,W,band,dx-sep,y,W,band)}
+    g.globalCompositeOperation='source-over'}
+  const prog=()=>{const r=sec.getBoundingClientRect(),span=r.height-innerHeight;return Math.max(0,Math.min(1,-r.top/span))};
+  // ---- 3D：小鹿 + 圣诞老人（和第一页同一套模型）----
+  let R3=null,scn3,cam,deer,santa,deerB={},yaw=Math.PI,ready=false,rafOn=false,clk=0,ride=false,jump=null,giftT=3,hoT=4,gifts=[],parts=[];const TX={};
+  const FLY={armU:-1.15,armL:1.45,legU:1.1,legL:.3};
+  function init3D(){if(R3||!window.THREE||!THREE.GLTFLoader)return;
+    R3=new THREE.WebGLRenderer({canvas:c3,alpha:true,antialias:true});R3.outputEncoding=THREE.sRGBEncoding;R3.toneMapping=THREE.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;
+    scn3=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1,.05,120);
+    scn3.add(new THREE.HemisphereLight(0xe8f0f8,0x6d7580,1.15));const sun=new THREE.DirectionalLight(0xfff4e6,1.4);sun.position.set(2,4,3);scn3.add(sun);const rim=new THREE.DirectionalLight(0xcfe0ff,.8);rim.position.set(-3,2,-4);scn3.add(rim);
+    // 飞行时的雪花：和第一页小鹿飞的时候一样（雪花、金色小星星、白色光团）
+    const ct=(f)=>{const c=document.createElement('canvas');c.width=c.height=64;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
+    TX.star=ct(x=>{x.fillStyle='#fff';x.beginPath();for(let i=0;i<10;i++){const r=i%2?11:30,a=-Math.PI/2+i*Math.PI/5;x.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}x.fill()});
+    TX.flake=ct(x=>{x.translate(32,32);x.strokeStyle='#fff';x.lineCap='round';x.shadowColor='rgba(180,220,255,.9)';x.shadowBlur=6;x.lineWidth=4;
+      for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(0,0);x.lineTo(0,-24);x.moveTo(0,-14);x.lineTo(-7,-21);x.moveTo(0,-14);x.lineTo(7,-21);x.stroke()}});
+    TX.glow=ct(x=>{const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64)});
+    const L=new THREE.GLTFLoader();if(THREE.DRACOLoader){const dr=new THREE.DRACOLoader();dr.setDecoderPath('draco/');dr.setDecoderConfig({type:'js'});L.setDRACOLoader(dr)}
+    const ld=f=>new Promise((res,rej)=>L.load(f,g_=>res(g_),undefined,rej));
+    Promise.all([ld('deer.json'),ld('santa_v2.json')]).then(([gd,gs])=>{
+      const d=gd.scene;d.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+      const bb=new THREE.Box3().setFromObject(d),sz=bb.getSize(new THREE.Vector3());const k=1/sz.y;d.scale.setScalar(k);
+      const c=new THREE.Box3().setFromObject(d).getCenter(new THREE.Vector3());d.position.sub(c);
+      deer=new THREE.Group();const dw=new THREE.Group();dw.add(d);deer.add(dw);scn3.add(deer);
+      const head=d.getObjectByName('head');if(head){d.updateMatrixWorld(true);const hp=head.getWorldPosition(new THREE.Vector3());if(sz.x>sz.z){dw.rotation.y=hp.x>0?Math.PI/2:-Math.PI/2}else{dw.rotation.y=hp.z>0?Math.PI:0}}
+      dw.rotation.y+=Math.PI;
+      ['armUL','armUR','armLL','armLR','legUL','legUR','legLL','legLR'].forEach(n=>{const b=d.getObjectByName(n);if(b)deerB[n]={b,x:b.rotation.x}});
+      const s=gs.scene;const sb=new THREE.Box3().setFromObject(s);s.scale.multiplyScalar(SANTA_H/sb.getSize(new THREE.Vector3()).y);
+      santa=new THREE.Group();santa.add(s);const sb2=new THREE.Box3().setFromObject(s);s.position.y-=sb2.min.y;
+      const LL=s.getObjectByName('LegL'),LR=s.getObjectByName('LegR'),AL=s.getObjectByName('ArmL'),AR=s.getObjectByName('ArmR');
+      if(LL){LL.rotation.x=-.85;LL.rotation.z=.42}if(LR){LR.rotation.x=-.85;LR.rotation.z=-.42}   // 跨坐：腿往前、贴着鹿身两侧
+      santa.userData.arms=[AL,AR];santa.visible=false;scn3.add(santa);
+      ready=true;size();loop()}).catch(e=>console.warn('fly3d',e))}
+  const lerp=(a,b,t)=>a+(b-a)*t,sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  function path(t){let x=Math.sin(t*.8)*.3,y=-.4+Math.sin(clk*1.3)*.07,z=-3.4-Math.max(0,t-T_ON)*.1;   // 慢慢上下漂浮
+    if(t<1.1){const q=Math.min(1,t/1.1);if(dir>0){const e=1-(1-q)*(1-q)*(1-q);y=lerp(-2.7,y,e);z=lerp(-2.5,z,e);x=lerp(.1,x,e)}   // 往下滑：一开始就从镜头下面飞进来
+      else{if(t>=T_OFF){const e=sm((t-T_OFF)/(1.1-T_OFF));y=lerp(.05,y,e);x=lerp(0,x,e)}else{y=lerp(2.4,.05,t/T_OFF);x=0}}}   /* 往回滑：圣诞老人在画面里跳走，之后只有小鹿往上飞，被黑色横条挡住 */   // 往回滑：往上飞到黑色横条那里，让圣诞老人跳回上一页，然后被黑条挡住
+    let s=1;if(t>10.3){const e=sm((t-10.3)/(DUR-10.3));z=lerp(z,-24,e);y=lerp(y,4.2,e);x=lerp(x,.2,e);s=1-sm((t-11.6)/(DUR-11.6))}   // 最后飞上天空越来越小到消失
+    return {p:new THREE.Vector3(x,y,z),s}}
+  function deerPose(){const w=Math.sin(clk*3.2)*.14;for(const n in deerB){const o=deerB[n],L=/^arm/.test(n),U=/U/.test(n);o.b.rotation.x=o.x+(L?(U?FLY.armU+w:FLY.armL-w*.6):(U?FLY.legU-w:FLY.legL+w*.5))}}
+  function spawnFlakes(at,n){for(let k=0;k<n;k++){const r_=Math.random(),gold=r_<.22,puff=r_>.9,rnd=(a,b)=>a+Math.random()*(b-a);
+      const m=new THREE.Sprite(new THREE.SpriteMaterial({map:gold?TX.star:puff?TX.glow:TX.flake,color:gold?0xffe9a0:puff?0xeaf4ff:0xffffff,transparent:true,depthWrite:false,opacity:puff?.7:gold?1:.95,blending:gold||puff?THREE.AdditiveBlending:THREE.NormalBlending}));
+      const sz=(gold?.06:puff?rnd(.12,.18):rnd(.05,.085))*deer.scale.x;m.scale.setScalar(sz);
+      m.position.set(at.x+rnd(-.2,.2),at.y+rnd(-.12,.12)-.05,at.z+rnd(-.1,.1));scn3.add(m);
+      parts.push({m,v:new THREE.Vector3(rnd(-.1,.1),rnd(-.18,-.05),(dir>0?1:-1)*rnd(.5,.9)),l:rnd(1.2,2),l0:0,g:.06,spin:gold?2:0,o:m.material.opacity})}}
+  function stepFlakes(dt){for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.l0+=dt;q.v.y-=q.g*dt;q.v.multiplyScalar(.985);q.m.position.addScaledVector(q.v,dt);if(q.spin)q.m.material.rotation+=q.spin*dt;
+      const f=q.l0/q.l;q.m.material.opacity=q.o*(f<.15?f/.15:1-Math.max(0,(f-.6)/.4));if(f>=1){scn3.remove(q.m);q.m.material.dispose();parts.splice(i,1)}}}
+  function throwGift(){const box=new THREE.Group(),col=[0xd8213a,0x2f8f4e,0x2a6fd6,0xe8b730][Math.floor(Math.random()*4)];
+    box.add(new THREE.Mesh(new THREE.BoxGeometry(.13,.11,.13),new THREE.MeshStandardMaterial({color:col,roughness:.5,transparent:true})));
+    const rb=new THREE.MeshStandardMaterial({color:0xffe08a,roughness:.3,metalness:.4,transparent:true});box.add(new THREE.Mesh(new THREE.BoxGeometry(.135,.115,.03),rb));box.add(new THREE.Mesh(new THREE.BoxGeometry(.03,.115,.135),rb));
+    const b2=new THREE.Mesh(new THREE.TorusGeometry(.03,.012,6,12),rb);b2.position.y=.07;box.add(b2);
+    box.position.copy(santa.position).add(new THREE.Vector3((Math.random()<.5?-1:1)*.15,SANTA_H*.6,0));scn3.add(box);
+    gifts.push({o:box,v:new THREE.Vector3((Math.random()-.5)*.9,.9,(Math.random()-.5)*.4),r:new THREE.Vector3(Math.random()*4,Math.random()*4,Math.random()*4),age:0,life:2.2})}
+  function stepGifts(dt){for(let i=gifts.length-1;i>=0;i--){const q=gifts[i];q.age+=dt;q.v.y-=2.2*dt;q.o.position.addScaledVector(q.v,dt);q.o.position.z-=.6*dt;
+      q.o.rotation.x+=q.r.x*dt;q.o.rotation.y+=q.r.y*dt;const f=q.age/q.life,s=Math.max(0,1-f);q.o.scale.setScalar(.25+.75*s*s);   // 往下掉：由大变小
+      q.o.traverse(m=>{if(m.material)m.material.opacity=Math.min(1,s*1.6)});if(q.age>=q.life){scn3.remove(q.o);gifts.splice(i,1)}}}
+  function sayHo(){hoT=6+Math.random()*4;if(!santa||!santa.visible)return;hoEl.textContent='Ho Ho Ho!';hoEl.classList.add('on');window.__laugh&&window.__laugh();setTimeout(()=>hoEl.classList.remove('on'),1700)}
+  function pose(t,dt){if(!ready)return;const P=path(t),p=P.p;p.x*=Math.min(1,cam.aspect);deer.visible=(dir>0?t>.02:true)&&P.s>.01;if(deer.position.distanceTo(p)>2.5||!deer.userData.on){deer.position.copy(p);deer.userData.on=1}else deer.position.lerp(p,Math.min(1,dt*7));deer.scale.setScalar(P.s);
+    const target=(dir>0?Math.PI:0)+(dir>0?.5:-.45)*Math.sign(Math.sin(t*.8+.3)||1);   // 往下滑背对镜头，往回滑面对镜头（3/4 侧面）
+    yaw+=(target-yaw)*Math.min(1,dt*3.5);deer.rotation.set(-.1+Math.sin(clk*1.3+1)*.05,yaw,Math.sin(t*.8+1)*.12);deerPose();
+    // 上鹿：往下滑过 1.05 秒；下鹿：往回滑到影片最开头
+    if(!ride&&t>=T_ON){ride=true;jump={on:true,t:0}}else if(ride&&t<T_OFF){ride=false;jump=null;santa.visible=false}
+    deer.updateMatrixWorld(true);const seat=deer.localToWorld(new THREE.Vector3(0,.04-SANTA_H*.28,.07));
+    const top=seat.clone();top.y+=2.4;
+    if(jump){jump.t+=dt/.55;const e=sm(Math.min(1,jump.t)),a=jump.on?top:seat,b=jump.on?seat:top;santa.position.lerpVectors(a,b,e);santa.position.y+=Math.sin(e*Math.PI)*.3;santa.visible=true;if(jump.t>=1){if(!jump.on)santa.visible=false;else (window.__thud||window.__sitSound)&&(window.__thud||window.__sitSound)();jump=null}}
+    else{santa.visible=ride;if(ride)santa.position.copy(seat)}
+    santa.scale.setScalar(P.s);santa.rotation.set(deer.rotation.x,yaw,deer.rotation.z);
+    const [AL,AR]=santa.userData.arms,hoOn=hoEl.classList.contains('on'),wv=hoOn?Math.sin(clk*10)*.35:0;
+    if(AL){AL.rotation.x=.05;AL.rotation.z=.06}if(AR){AR.rotation.x=0;AR.rotation.z=hoOn?-2.4+wv:-.06}   // 手放在身体两侧，不会从鹿脸旁边露出黑手套
+    // 呵呵笑、丢礼物（骑着飞的时候）
+    const flying=ride&&!jump&&t>1.5&&t<10.6;
+    if(flying){if((giftT-=dt)<0){giftT=2.6+Math.random()*2.4;throwGift()}if((hoT-=dt)<0)sayHo()}
+    if(deer.visible&&P.s>.05&&Math.random()<dt*14){const tail=deer.position.clone().add(new THREE.Vector3(0,-.36*deer.scale.x,(dir>0?.05:-.05)*deer.scale.x));   /* 从小鹿肚子下面飘出来，不挡住小鹿 */spawnFlakes(tail,2)}stepFlakes(dt);stepGifts(dt);
+    window.__flySantaPos=()=>{if(!santa)return null;const v=santa.position.clone();v.project(cam);const rc=c3.getBoundingClientRect();return{x:rc.left+(v.x+1)/2*rc.width,y:rc.top+(1-v.y)/2*rc.height}};
+    if(hoOn&&santa.visible){const v=santa.position.clone();v.y+=SANTA_H*1.15*P.s;v.project(cam);hoEl.style.left=((v.x+1)/2*100)+'%';hoEl.style.top=((1-v.y)/2*100)+'%'}}
+  function loop(){if(rafOn)return;rafOn=true;let last=performance.now();const f=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;clk+=dt;
+      const r=sec.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){rafOn=false;return}
+      if(warp>.002)draw(true);
+      const t=window.__flyT||0;if(ready){pose(t,dt);R3.render(scn3,cam)}requestAnimationFrame(f)};requestAnimationFrame(f)}
+  function onScroll(){const r=sec.getBoundingClientRect();if(r.top<innerHeight*2.5&&r.bottom>-innerHeight){loadAll();init3D()}
+    warp=0;   // 穿越波纹改放在上面的黑色条里，影片本身不扭动
+    const t=prog()*DUR;if(Math.abs(t-lastT)>.002)dir=t>lastT?1:-1;lastT=t;window.__flyT=t;want=Math.round(t*FPS);draw(warp>0);
+    const m=sm((t-10.9)/1.4);merry.style.opacity=m.toFixed(3);merry.style.transform=`translate(-50%,-50%) scale(${(.82+.18*m).toFixed(3)})`;
+    if(r.top<innerHeight&&r.bottom>0)loop()}
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{size();draw(true);onScroll()});
+  new ResizeObserver(()=>{size();draw(true)}).observe(cv);size();onScroll()})();
+
 /* snowy video behind the lower pages: plays only while those pages are on screen */
 (()=>{const v=document.getElementById('bgvid'),b=document.querySelector('.below');if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('src');return}
   new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}},{threshold:0}).observe(b)})();
@@ -237,6 +378,11 @@ window.__loadGo=function(){const L=document.getElementById('load');if(!L)return;
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>/* 备用：如果 3D 引擎从第一个网址没载到，就自动换另一个网址再载一次 */
+(function(){var U=['https://unpkg.com/three@0.128.0/','https://cdn.jsdelivr.net/npm/three@0.128.0/'],w=function(f){U.forEach(function(u,i){if(!w.ok(f))document.write('<script src="'+u+f+'"><\/script>')})};
+ w.ok=function(f){return f.indexOf('three.min')>=0?!!window.THREE:f.indexOf('GLTF')>=0?!!(window.THREE&&THREE.GLTFLoader):f.indexOf('DRACO')>=0?!!(window.THREE&&THREE.DRACOLoader):!!(window.THREE&&THREE.RoomEnvironment)};
+ if(!window.THREE)document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
+ ['examples/js/loaders/GLTFLoader.js','examples/js/loaders/DRACOLoader.js','examples/js/environments/RoomEnvironment.js'].forEach(function(f){if(!window.THREE||!w.ok(f))document.write('<script src="https://unpkg.com/three@0.128.0/'+f+'"><\/script>')})})();</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -276,6 +422,9 @@ function hoVoice(){const a=A();if(!a||muted)return;const t0=a.currentTime+.02,ou
     const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;mix.connect(lp).connect(out);
     o.start(t+.03);lfo.start(t+.03);o.stop(t+.1+dur);lfo.stop(t+.1+dur)})}
 /* Santa lands with a bump on the last page (not tied to the room's sound fader) */
+window.__sitSound=()=>{try{const a=A();if(!a||muted)return;const t=a.currentTime+.01,o=a.createOscillator(),gn=a.createGain();   /* 坐到鹿背上：软软的“噗”一声 + 小铃铛 */
+  o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(70,t+.22);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.5,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(gn);gn.connect(a.destination);o.start(t);o.stop(t+.32);
+  [2093,2637,3136].forEach((f,i)=>{const b=a.createOscillator(),bg=a.createGain();b.type='sine';b.frequency.value=f;const s0=t+.08+i*.07;bg.gain.setValueAtTime(.0001,s0);bg.gain.exponentialRampToValueAtTime(.06,s0+.01);bg.gain.exponentialRampToValueAtTime(.0001,s0+.45);b.connect(bg);bg.connect(a.destination);b.start(s0);b.stop(s0+.5)})}catch(e){}};
 window.__thud=()=>{try{const a=A();if(!a||muted)return;const t=a.currentTime+.01,out=a.createGain();out.gain.value=.55;out.connect(a.destination);
   const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.22);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(out);o.start(t);o.stop(t+.35);
   const nb=a.createBuffer(1,a.sampleRate*.25,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
@@ -306,11 +455,15 @@ let musicOn=true,mus={song:0,i:0,t:0,bar:0,next:0};
 /* background song: plays on page 1, fades out when you scroll away, fades back in when you return */
 const laugh=new Audio('laugh.mp3');laugh.preload='auto';window.__laugh=()=>{if(muted)return;try{laugh.currentTime=0}catch(e){}laugh.volume=.4;laugh.play().catch(()=>{})};
 const bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.preload='auto';bgm.volume=0;let bgmVis=true,bgmUnlocked=false;
+// 最后一页（雪山飞行）的歌：进到那一页就从头播放，离开就淡出；第二页的歌同时淡出
+const fsong=new Audio('flysong.mp3');fsong.loop=true;fsong.preload='none';fsong.volume=0;let flyIn=false;
+{const fw=document.getElementById('flyw');if(fw)new IntersectionObserver(es=>{const was=flyIn;flyIn=es[0].isIntersecting;if(flyIn&&!was){fsong.preload='auto';try{fsong.currentTime=0}catch(e){}}},{rootMargin:'-45% 0px -45% 0px'}).observe(fw)}
 const bgmKick=()=>{if(window.__entered&&musicOn&&!muted&&!bgmVis&&bgm.paused)bgm.play().then(()=>{bgmUnlocked=true}).catch(()=>{})};
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(!laugh.dataset.ok){laugh.dataset.ok=1;laugh.muted=true;laugh.play().then(()=>{laugh.pause();laugh.currentTime=0;laugh.muted=false}).catch(()=>{laugh.muted=false})}if(bgmUnlocked)return;const v=bgm.volume;bgm.play().then(()=>{bgmUnlocked=true;if(bgmVis||!musicOn||muted){bgm.pause();bgm.volume=v}}).catch(()=>{})},{passive:true}));
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(!laugh.dataset.ok){laugh.dataset.ok=1;laugh.muted=true;laugh.play().then(()=>{laugh.pause();laugh.currentTime=0;laugh.muted=false}).catch(()=>{laugh.muted=false})}if(!fsong.dataset.ok){fsong.dataset.ok=1;fsong.muted=true;fsong.play().then(()=>{if(!flyIn)fsong.pause();fsong.muted=false}).catch(()=>{fsong.muted=false})}if(bgmUnlocked)return;const v=bgm.volume;bgm.play().then(()=>{bgmUnlocked=true;if(bgmVis||!musicOn||muted){bgm.pause();bgm.volume=v}}).catch(()=>{})},{passive:true}));
 new IntersectionObserver(es=>{bgmVis=es[0].isIntersecting;if(!bgmVis){try{bgm.currentTime=0}catch(e){}bgm.volume=0;bgmKick()}},{threshold:.35}).observe(document.getElementById('game'));
 setInterval(()=>{const tg=bgmVis?1:0;for(const G_ of [musG,sfxG])if(G_){G_.gain.value+=(tg-G_.gain.value)*.15;if(Math.abs(G_.gain.value-tg)<.01)G_.gain.value=tg}
-  const want=musicOn&&!muted&&!bgmVis?.55:0,v=bgm.volume;if(want>0&&bgm.paused)bgmKick();
+  {const wf=musicOn&&!muted&&flyIn?.6:0;if(wf>0&&fsong.paused)fsong.play().catch(()=>{});const nf=fsong.volume+(wf-fsong.volume)*.15;fsong.volume=Math.max(0,Math.min(1,Math.abs(nf-wf)<.01?wf:nf));if(wf===0&&fsong.volume<.01&&!fsong.paused)fsong.pause()}
+  const want=musicOn&&!muted&&!bgmVis&&!flyIn?.55:0,v=bgm.volume;if(want>0&&bgm.paused)bgmKick();
   const nv=v+(want-v)*.18;bgm.volume=Math.max(0,Math.min(1,Math.abs(nv-want)<.01?want:nv));if(want===0&&bgm.volume<.01&&!bgm.paused)bgm.pause()},80);
 
 let musG=null;const musOut=()=>{if(!musG){musG=ac.createGain();musG.gain.value=1;musG.connect(ac.destination)}return musG};
@@ -828,7 +981,7 @@ function updDeerRig(dt){const o=D.obj;if(D.state!==D.lastSt){D.lastSt=D.state;D.
   if(D.state==='sleep'){D.bt=(D.bt||0)+dt;D.flip.scale.y=1+Math.sin(D.bt*2)*.025;D.zt=(D.zt||1)-dt;if(D.zt<0){D.zt=1.6;const h=V(0,0,0);deerRig.bones.head.getWorldPosition(h);h.x-=shiftFor(h);h.y+=.08;
       const z=spr(zTex,'#eaf2ff',.06,false);z.material.depthTest=false;z.userData={v:V(rnd(.02,.06),.1,0),r:V(0,0,0),l:2.2,g:0,drag:1,spin:.3};anchorGroup(h,3).add(z);parts.push(z)}}
   else D.flip.scale.y=1;
-  if(D.state==='sleep'&&(D.nap-=dt)<0){D.nap=rnd(14,26);(Math.random()<.75&&dogFree()?deerPlayDog:deerToWindow)()}
+  if(D.state==='sleep'&&(D.nap-=dt)<0){D.nap=rnd(8,14);(Math.random()<.75&&dogFree()?deerPlayDog:deerToWindow)()}
   deerRig.update(dt,D.walkW,1.15)}
 const DPOSE={lie:{FL:.45,FL2:-.7,BL:-.35,BL2:.6,y:.1,z:.27,rx:-1.45,neck:-.15,head:.1},flat:{FL:1.5,FL2:.05,BL:-1.5,BL2:-.05,y:-.2,neck:-.45,head:-.25},prone:{FL:.3,FL2:-2.3,BL:1.1,BL2:-2.2,y:-.17,neck:-.25,head:-.2},sit:{FL:-.3,FL2:.1,BL:1.35,BL2:-2.4,y:-.06,neck:.15,head:.2},fly:{FL:1.4,FL2:-.3,BL:-1.3,BL2:-.2,y:0,neck:.1,head:.15},tuck:{FL:1.4,FL2:-1.6,BL:-1.1,BL2:1.0,y:0,neck:.1,head:.1}};
 function deerPose(k,kind,k2=0,kind2='tuck'){const q=DPOSE[kind],q2=DPOSE[kind2],m=(f)=>q[f]*k+q2[f]*k2;
@@ -880,21 +1033,23 @@ function deerHop(to,dur,h,cb){D.state='fly';const fr=D.pos.clone();let acc=0;sfx
     flyPose(p*dur,Math.sin(p*Math.PI));acc+=1;if(acc%3===0)snowTrail(2)},()=>{D.pos.copy(to);deerPose(0,'fly');cb&&cb()})}
 const STRAD=k=>{N.LegL.rotation.x=-.6*k;N.LegR.rotation.x=-.6*k;N.LegL.rotation.z=.8*k;N.LegR.rotation.z=-.8*k};
 function deerSeat(){D.obj.updateMatrixWorld(true);const w=D.flip.localToWorld(V(-.05,.2,0));w.x-=shiftFor(w);return w}
-function santaRideDeer(a){const o=a.obj,from=V(a.pos.x,0,a.pos.y);a.ov=from.clone();o.traverse(c=>{if(c.isMesh)c.castShadow=false});
+function deerFlyHome(){sayA(D,pick(['呦～我回去睡觉了','呵～好困，晚安！']));D.flip.rotation.z=0;deerHop(D.home.clone(),2,.55,()=>{play(.5,p=>{D.yaw+=(D.homeYaw-D.yaw)*.15});After(.5,deerLie)})}
+function santaRideDeer(a){if(a.away)return deerFlyHome();let off=false;const gone=()=>off||(off=!!a.away||!a.ov);   // 圣诞老人中途跳去第二页：小鹿自己飞完再回家
+  const o=a.obj,from=V(a.pos.x,0,a.pos.y);a.ov=from.clone();o.traverse(c=>{if(c.isMesh)c.castShadow=false});
   D.yaw=yawTo(a.pos.x-D.pos.x,a.pos.y-D.pos.z)+Math.PI/2;sfx.boing();['ArmL','ArmR'].forEach(n=>tweenRot(N[n],{x:-1.3},.3));
-  play(.7,p=>{const e=ease(p),t_=deerSeat();a.ov.lerpVectors(from,t_,e);a.ov.y=t_.y*e+Math.sin(p*Math.PI)*.3;STRAD(e);turn(o,Math.atan2(Math.cos(D.yaw),-Math.sin(D.yaw)),.3)},()=>{
+  play(.7,p=>{if(gone())return;const e=ease(p),t_=deerSeat();a.ov.lerpVectors(from,t_,e);a.ov.y=t_.y*e+Math.sin(p*Math.PI)*.3;STRAD(e);turn(o,Math.atan2(Math.cos(D.yaw),-Math.sin(D.yaw)),.3)},()=>{
     sayA(a,pick(['Ho Ho Ho！起飞咯！','小鹿，飞吧！']));sfx.jingle();
     const P=(u,v,y)=>{const q=PT(u,v);return V(q.x,y,q.y)},st=D.pos.clone();
     const cv=new THREE.CatmullRomCurve3([st,V(st.x,.45,st.z+.15),P(430,680,.95),P(640,740,1.35),P(880,690,1.05),P(760,700,.55),V(st.x+.25,.2,st.z+.1),st],false,'catmullrom',.5);
     const T=11;let n=0;D.state='fly';
     play(T,p=>{const pt=cv.getPointAt(p),tg=cv.getTangentAt(p);D.pos.copy(pt);D.yaw=yawTo(tg.x,tg.z);D.flip.rotation.z=Math.max(-.5,Math.min(.5,Math.atan2(tg.y,Math.hypot(tg.x,tg.z))*.8));
-      flyPose(p*T,Math.min(1,Math.sin(p*Math.PI)*3));a.ov.copy(deerSeat());a.pos.set(a.ov.x,a.ov.z);turn(o,Math.atan2(Math.cos(D.yaw),-Math.sin(D.yaw)),.4);STRAD(1);
-      N.ArmR.rotation.z=(p>.25&&p<.6)?-2.4+Math.sin(p*90)*.3:N.ArmR.rotation.z*.9;N.ArmR.rotation.x=(p>.25&&p<.6)?0:-1.3;if(++n%2===0)snowTrail(3)},
-      ()=>{D.flip.rotation.z=0;deerPose(0,'fly');const side=V2(Math.sin(D.yaw),Math.cos(D.yaw)),land=clampP(V2(D.pos.x,D.pos.z).addScaledVector(side,.28)),stt=a.ov.clone();sfx.boing();
-        play(.6,p=>{const e=ease(p);a.ov.set(stt.x+(land.x-stt.x)*e,stt.y*(1-e)+Math.sin(p*Math.PI)*.22,stt.z+(land.y-stt.z)*e);STRAD(1-e)},()=>{a.pos.copy(land);a.ov=null;relax(.3);
+      flyPose(p*T,Math.min(1,Math.sin(p*Math.PI)*3));if(++n%2===0)snowTrail(3);if(gone())return;a.ov.copy(deerSeat());a.pos.set(a.ov.x,a.ov.z);turn(o,Math.atan2(Math.cos(D.yaw),-Math.sin(D.yaw)),.4);STRAD(1);
+      N.ArmR.rotation.z=(p>.25&&p<.6)?-2.4+Math.sin(p*90)*.3:N.ArmR.rotation.z*.9;N.ArmR.rotation.x=(p>.25&&p<.6)?0:-1.3},
+      ()=>{D.flip.rotation.z=0;deerPose(0,'fly');if(gone()){After(.4,deerFlyHome);return}const side=V2(Math.sin(D.yaw),Math.cos(D.yaw)),land=clampP(V2(D.pos.x,D.pos.z).addScaledVector(side,.28)),stt=a.ov.clone();sfx.boing();
+        play(.6,p=>{if(!a.ov)return;const e=ease(p);a.ov.set(stt.x+(land.x-stt.x)*e,stt.y*(1-e)+Math.sin(p*Math.PI)*.22,stt.z+(land.y-stt.z)*e);STRAD(1-e)},()=>{if(a.away){After(.6,deerFlyHome);return}a.pos.copy(land);a.ov=null;relax(.3);
           o.traverse(c=>{if(c.isMesh)c.castShadow=true});turn(o,0,1);sayA(a,pick(['太好玩了！谢谢你小鹿！','Ho Ho Ho！飞得真高！']));a.lock=false;a.busy=0;a.timer=rnd(1.5,2.5);
           After(1.2,()=>{sayA(D,pick(['呦～我回去睡觉了','呵～好困，晚安！']));After(.6,()=>deerHop(D.home.clone(),2,.55,()=>{play(.5,p=>{D.yaw+= (D.homeYaw-D.yaw)*.15});After(.5,deerLie)}))})})});
-    After(T*.3,()=>sayA(a,pick(['看！下雪啦～','Merry Christmas！！'])));After(T*.55,()=>sayA(D,'呦呦～抓紧啦！'))})}
+    After(T*.3,()=>{if(!gone())sayA(a,pick(['看！下雪啦～','Merry Christmas！！']))});After(T*.55,()=>sayA(D,'呦呦～抓紧啦！'))})}
 function callDeer(a){if(!D||D.state!=='sleep')return SA.wander(a);const spot=clampP(PT(rnd(560,700),rnd(668,690)));
   return go(a,()=>spot,.1,()=>{if(D.state!=='sleep'){sayA(a,'小鹿在忙呢，下次再飞～');return 1}D.state='called';a.lock=true;play(.4,q=>turn(a.obj,0,.25));sayA(a,pick(['小白鹿！醒醒～载我去飞一圈！','Ho Ho Ho！小鹿，我们出发吧！']));
     play(1.2,q=>{N.ArmR.rotation.z=-2.5+Math.sin(q*25)*.35;N.ArmR.rotation.x=0},()=>relax(.3));
@@ -988,7 +1143,8 @@ function updBall(dt){const u=ball.userData,v=u.v;if(u.held){u.p.set(G.pos.x,G.po
   {let near=1e9;for(const o of obst){const l=p.distanceTo(o.p)-o.r;if(l<near)near=l}
    if(near<.14&&v.length()<.12){const c=PT(rnd(560,720),rnd(670,700)),d=c.sub(p);if(d.length()>.01)v.addScaledVector(d.normalize(),.9)}}
   v.multiplyScalar(Math.pow(.4,dt));ball.rotation.z-=v.x*dt/.05;ball.rotation.x+=v.y*dt/.05}
-function chooseSanta(a){const nx=a.next;a.next=null;const k=nx||(()=>{const r=Math.random();return r<.11?'greet':r<.24?'ball':r<.34?'dog':r<.42?'climb':r<.5?'sit':r<.56?'flip':r<.62?'backflip':r<.68?'cartwheel':r<.76?'gift':r<.8?'fire':r<.82?'snow':r<.86?'dance':r<.89?'ride':r<.97?'deer':r<.995?'trip':'wander'})();
+function chooseSanta(a){const nx=a.next;a.next=null;let k0=null;if(!nx&&D&&D.state==='sleep'&&performance.now()>(window.__nextRide||0)){k0='deer';window.__nextRide=performance.now()+rnd(30,50)*1000}   // 每 30～50 秒骑一次鹿
+  const k=k0||nx||(()=>{const r=Math.random();return r<.11?'greet':r<.24?'ball':r<.34?'dog':r<.42?'climb':r<.5?'sit':r<.56?'flip':r<.62?'backflip':r<.68?'cartwheel':r<.76?'gift':r<.8?'fire':r<.82?'snow':r<.86?'dance':r<.89?'ride':r<.97?'deer':r<.995?'trip':'wander'})();
   const d=SA[k](a);if(typeof d==='number')a.busy=d}
 
 /* ---------- clicks ---------- */
@@ -1023,7 +1179,10 @@ function giftHover(dt,t){for(const g of gifts){const u=g.userData,tgt=g===hovGif
     const off=(u.hl*.045+(tgt?Math.sin(t*4)*.006*u.hl:0))*u.lk;g.position.y+=off-u.hOff;u.hOff=off;
     for(const q of u.hm)if(q.e&&q.c){q.m.emissive.copy(q.e).lerp(q.c,u.hl*.45);q.m.emissiveIntensity=1}}}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05)*(window.__speed||1),t=now/1000;last=now;if(typeof gifts!=='undefined'&&gifts.length)giftHover(dt,t);
-  if(auto&&now-lastMove>1500)ftarget=(NF-1)*(.5+.5*Math.sin(t*.35));
+  if(auto&&now-lastMove>1500){   // 自动镜头：跟着圣诞老人走，他在哪里镜头就转到哪里
+    let sx=null;if(typeof S!=='undefined'&&S&&S.obj&&S.obj.visible&&!S.away){const w=new THREE.Vector3();S.obj.getWorldPosition(w);w.y+=.35;sx=curX+toImg(w)[0]*s}
+    if(sx===null)ftarget=(NF-1)*(.5+.5*Math.sin(t*.35));
+    else{const W=view.clientWidth,err=(sx-W/2)/W;if(Math.abs(err)>.04)ftarget=Math.max(0,Math.min(NF-1,ftarget+err*(NF-1)*dt*2.2))}}
   fpos+=(ftarget-fpos)*Math.min(1,dt*(drag?7:4));drawBg();apply();
   for(let i=timers.length-1;i>=0;i--){const q=timers[i];if((q.t-=dt)<=0){timers.splice(i,1);try{q.fn()}catch(e){console.warn(e)}}}
   for(let i=anim.length-1;i>=0;i--){const a=anim[i];a.t+=dt;const p=Math.min(1,a.t/a.d);try{a.fn(p)}catch(e){anim.splice(i,1);continue}if(p>=1){anim.splice(i,1);try{a.end&&a.end()}catch(e){}}}
