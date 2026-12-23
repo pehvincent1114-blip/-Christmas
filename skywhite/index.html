@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKYWHITE · 另一面</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14171c;--mute:#6d7480;--ice:#7fa8d8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;color:var(--ink);font-family:"Noto Serif SC",serif}
+body{background:#fff}
+main{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6vw;padding:6vh 8vw;max-width:1280px;margin:0 auto}
+.pic{position:relative;justify-self:end;width:min(440px,100%,calc(88vh * 1080 / 2028));aspect-ratio:1080/2028;overflow:hidden;background:#fff;touch-action:none}
+.pic video,.pic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pic canvas{pointer-events:none}
+.txt{max-width:440px}
+.kick{font-size:.8rem;letter-spacing:.35em;color:var(--ice);margin-bottom:1.2rem}
+h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(3rem,7vw,5.6rem);letter-spacing:.06em;line-height:1}
+
+.it{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.5rem;color:var(--mute);margin:.6rem 0 2rem}
+p.d{line-height:2;color:#3a404a;font-size:1rem}
+.btns{display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap}
+.btn{display:inline-block;padding:.85rem 1.6rem;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-size:.92rem;letter-spacing:.08em;transition:background .3s,color .3s}
+.btn:hover,.btn.pri{background:var(--ink);color:#fff}.btn.pri:hover{background:#fff;color:var(--ink)}
+.tip{margin-top:2.2rem;font-size:.85rem;color:var(--mute);display:flex;align-items:center;gap:.6rem}
+.tip i{width:8px;height:8px;border-radius:50%;background:var(--ice);box-shadow:0 0 12px var(--ice);animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+@media (max-width:760px){
+  main{grid-template-columns:1fr;gap:2rem;padding:4vh 6vw 8vh}
+  .pic{justify-self:center;width:min(86vw,calc(78vh * 1080 / 2028))}
+  .txt{text-align:center;margin:0 auto}.tip,.btns{justify-content:center}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="pic" id="pic" role="img" aria-label="SKYWHITE 的头像，滑过照片会露出后面冰蓝色造型的视频">
+    <video id="vid" src="back3.mp4" poster="back3.jpg" autoplay muted loop playsinline preload="auto"></video>
+    <canvas id="cv"></canvas>
+  </div>
+  <div class="txt">
+    <div class="kick">PORTRAIT · 另一面</div>
+    <h1>SKYWHITE</h1>
+    <div class="it">Designer · Creator · Dreamer</div>
+    <p class="d">我是 SKYWHITE，<br>用设计把想象变成看得见的空间。</p>
+    <div class="btns"><a class="btn pri" href="#" id="bWork">看我的作品 →</a><a class="btn" href="#" id="bContact">联络我</a></div>
+    <div class="tip"><i></i><span id="tipTxt">移动滑鼠到照片上试试</span></div>
+  </div>
+</main>
+<script>
+(()=>{
+  const pic=document.getElementById('pic'),cv=document.getElementById('cv'),g=cv.getContext('2d'),vid=document.getElementById('vid');
+  if(matchMedia('(pointer:coarse)').matches)document.getElementById('tipTxt').textContent='用手指在照片上滑动试试';
+  const photo=new Image();photo.src='front3.jpg';const post=new Image();post.src='back3.jpg';
+  const layer=document.createElement('canvas'),L=layer.getContext('2d');
+  const dabs=[],LIFE=2.6,HOLD=.9;let clock=0;
+  const mask=document.createElement('canvas'),m=mask.getContext('2d');
+  let W=0,H=0,DPR=1;
+  function size(){const r=pic.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);
+    cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);layer.width=cv.width;layer.height=cv.height;
+    mask.width=Math.round(W/2);mask.height=Math.round(H/2);draw()}   /* 遮罩用一半解析度，边缘更柔、更省电 */
+  addEventListener('resize',size);photo.onload=size;post.onload=draw;size();
+  const tryPlay=()=>{const p=vid.play();if(p&&p.catch)p.catch(()=>{})};tryPlay();
+  document.addEventListener('pointerdown',tryPlay,{once:true});
+
+  /* 在遮罩上画柔软的笔刷：中间一颗大的，周围几颗小的，边缘像水彩一样不规则 */
+  function dab(x,y,s){const sx=x/2,sy=y/2,R=s/2;
+    for(let i=0;i<4;i++){const a=Math.random()*6.283,d=i?Math.random()*R*.7:0;dabs.push({x:sx+Math.cos(a)*d,y:sy+Math.sin(a)*d,r:R*(i?.45+Math.random()*.35:1),t:clock})}
+    if(dabs.length>1400)dabs.splice(0,dabs.length-1400)}
+  function paintMask(){m.clearRect(0,0,mask.width,mask.height);
+    while(dabs.length&&clock-dabs[0].t>LIFE)dabs.shift();
+    for(const d of dabs){const age=clock-d.t,k=age<HOLD?1:1-(age-HOLD)/(LIFE-HOLD),al=.55*k*k*(3-2*k);
+      const gr=m.createRadialGradient(d.x,d.y,0,d.x,d.y,d.r);gr.addColorStop(0,'rgba(0,0,0,'+al+')');gr.addColorStop(.6,'rgba(0,0,0,'+al*.5+')');gr.addColorStop(1,'rgba(0,0,0,0)');
+      m.fillStyle=gr;m.beginPath();m.arc(d.x,d.y,d.r,0,6.283);m.fill()}}
+  let last=null,raf=0;
+  function move(e){const r=pic.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const s=Math.max(56,W*.18);
+    if(last){const d=Math.hypot(x-last.x,y-last.y),n=Math.max(1,Math.ceil(d/(s*.18)));for(let i=1;i<=n;i++)dab(last.x+(x-last.x)*i/n,last.y+(y-last.y)*i/n,s)}else dab(x,y,s);
+    last={x,y};if(!raf){prev=performance.now();raf=requestAnimationFrame(loop)}}
+  pic.addEventListener('pointermove',move);
+  pic.addEventListener('pointerdown',e=>{last=null;move(e)});
+  pic.addEventListener('pointerleave',()=>last=null);
+  pic.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')last=null});
+
+  /* 视频的画面直接画进画布里（不靠透明叠在视频上面），所以任何手机、电脑都不会露出黑色 */
+  function draw(){if(!W)return;const cw=cv.width,ch=cv.height;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';
+    const ok=photo.complete&&photo.naturalWidth;
+    if(!dabs.length){g.fillStyle='#fff';g.fillRect(0,0,cw,ch);if(ok)g.drawImage(photo,0,0,cw,ch);return}
+    if(vid.readyState>=2)g.drawImage(vid,0,0,cw,ch);else if(post.complete&&post.naturalWidth)g.drawImage(post,0,0,cw,ch);else{g.fillStyle='#e6e9ed';g.fillRect(0,0,cw,ch)}
+    L.globalCompositeOperation='source-over';L.clearRect(0,0,cw,ch);L.fillStyle='#fff';L.fillRect(0,0,cw,ch);if(ok)L.drawImage(photo,0,0,cw,ch);
+    L.globalCompositeOperation='destination-out';L.drawImage(mask,0,0,cw,ch);L.globalCompositeOperation='source-over';
+    g.drawImage(layer,0,0)}
+  let prev=performance.now();
+  function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
+    /* 遮罩慢慢退回去：照片会自己"长"回来 */
+    clock+=dt;paintMask();draw();
+    raf=dabs.length?requestAnimationFrame(loop):0;if(!raf)draw()}
+})();
+</script>
+</body>
+</html>
